@@ -16,6 +16,85 @@
       --accent-soft: #e3ece8;
       --today: #d97724;
       --radius: 14px;
+      --font-scale: 1;
+    }
+
+    /* Temas generales */
+    body[data-theme="calma-verde"] {
+      --bg: #eff4f0;
+      --surface: #ffffff;
+      --surface-soft: #e2ece5;
+      --text: #1b2a22;
+      --muted: #4f6358;
+      --border: #c5d6cb;
+      --accent: #25634b;
+      --accent-soft: #d7ede3;
+      --today: #c86d1f;
+    }
+
+    body[data-theme="brisa-azul"] {
+      --bg: #eef3f8;
+      --surface: #ffffff;
+      --surface-soft: #e1ebf4;
+      --text: #1a2533;
+      --muted: #4d5f75;
+      --border: #c3d3e3;
+      --accent: #255582;
+      --accent-soft: #d8e8f6;
+      --today: #d97724;
+    }
+
+    body[data-theme="oscuro-suave"] {
+      --bg: #171a19;
+      --surface: #202523;
+      --surface-soft: #282e2b;
+      --text: #f0f2f0;
+      --muted: #a6b0aa;
+      --border: #37403c;
+      --accent: #59a88c;
+      --accent-soft: #223830;
+      --today: #f0943d;
+    }
+
+    /* Diseños festivos / especiales */
+    body[data-festival="navidad"] {
+      --bg: #f4f8f5;
+      --surface: #ffffff;
+      --surface-soft: #e7f1ea;
+      --text: #1b2b20;
+      --muted: #4e6354;
+      --border: #c5dacb;
+      --accent: #1f6b3b;
+      --accent-soft: #fbe6e6;
+      --today: #c62828;
+    }
+
+    body[data-festival="halloween"] {
+      --bg: #19151e;
+      --surface: #231d2b;
+      --surface-soft: #2d2538;
+      --text: #f7f1ff;
+      --muted: #b8a8cc;
+      --border: #433654;
+      --accent: #e06d1b;
+      --accent-soft: #38251a;
+      --today: #ff8c24;
+    }
+
+    body[data-festival="cumpleanos"] {
+      --bg: #fdf6f8;
+      --surface: #ffffff;
+      --surface-soft: #fae8ef;
+      --text: #2c1d24;
+      --muted: #6e505e;
+      --border: #edd0dc;
+      --accent: #b83b6f;
+      --accent-soft: #fce3ee;
+      --today: #d97724;
+    }
+
+    body.font-large {
+      --font-scale: 1.16;
     }
 
     * {
@@ -26,59 +105,166 @@
       margin: 0;
       padding: 16px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 18px;
-      line-height: 1.45;
-      color: var(--text);
+      font-size: calc(16px * var(--font-scale));
       background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    body.dynamic-bg {
+      animation: bgShift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { filter: hue-rotate(0deg) saturate(1); }
+      50% { filter: hue-rotate(12deg) saturate(1.08); }
+      100% { filter: hue-rotate(-10deg) saturate(1.04); }
+    }
+
+    /* Partículas suaves opcionales */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      display: none;
+    }
+
+    body.show-ambient .ambient-layer {
+      display: block;
+    }
+
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.14;
+      animation: floatDot linear infinite;
+    }
+
+    @keyframes floatDot {
+      0% { transform: translateY(105vh) scale(0.8); }
+      100% { transform: translateY(-10vh) scale(1.1); }
     }
 
     .app {
-      max-width: 720px;
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
     }
 
-    .card {
+    .topbar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .month-header {
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .festival-banner {
+      display: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .festival-banner.active {
+      display: flex;
+    }
+
+    .quote-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
     }
 
-    .month-title {
-      margin: 0;
-      font-size: 1.3rem;
-      font-weight: 700;
-      text-transform: capitalize;
-      text-align: center;
-      flex: 1;
+    .quote-card.hidden {
+      display: none;
+    }
+
+    .nav-bar, .task-form, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 10px;
     }
 
     button {
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      min-height: 46px;
       cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 8px 12px;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.08s ease;
     }
 
     button:hover {
-      background: #e5e1d8;
+      background: var(--accent-soft);
+    }
+
+    button:active {
+      transform: scale(0.98);
     }
 
     button.primary {
@@ -88,142 +274,69 @@
     }
 
     button.primary:hover {
-      background: #254b40;
+      opacity: 0.93;
     }
 
     button.danger {
-      background: #fdf2f0;
-      color: #8f2d22;
-      border-color: #e7bdb7;
-      padding: 6px 12px;
-      min-height: 38px;
-      font-size: 0.92rem;
-    }
-
-    .weekdays,
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
-    .weekdays div {
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 6px 0;
-    }
-
-    .day-btn {
-      min-height: 54px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      position: relative;
-    }
-
-    .day-btn.empty {
       background: transparent;
-      border-color: transparent;
-      cursor: default;
-      pointer-events: none;
+      color: #b42318;
+      border-color: #f3c6c2;
     }
 
-    .day-btn.today {
-      border: 2px solid var(--today);
+    input[type="text"], input[type="date"], select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 11px;
     }
 
-    .day-btn.selected {
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
-    }
-
-    .day-num {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .dots {
-      display: flex;
-      gap: 3px;
-      min-height: 7px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .panel-title {
-      margin: 0 0 12px 0;
-      font-size: 1.2rem;
+    .date-title {
       font-weight: 700;
       text-transform: capitalize;
     }
 
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 8px;
-      margin-bottom: 16px;
+    .today-badge {
+      background: var(--today);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
-    .cat-btn {
-      min-height: 48px;
+    .recurring-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .recurring-box:empty {
+      display: none;
+    }
+
+    .recurring-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 10px 12px;
-      font-size: 0.98rem;
+      gap: 8px;
+      padding: 4px 0;
+      font-weight: 600;
     }
 
-    .cat-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .cat-count {
-      font-size: 0.85rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.08);
-    }
-
-    .cat-btn.active .cat-count {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .add-row {
+    .task-form {
       display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
       flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .add-row input {
+    .task-form input[type="text"] {
       flex: 1 1 220px;
-      min-height: 48px;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 1rem;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
     }
 
-    .notes-list {
+    .task-list {
       list-style: none;
       margin: 0;
       padding: 0;
@@ -232,125 +345,436 @@
       gap: 8px;
     }
 
-    .note-item {
+    .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      background: var(--surface-soft);
-      border-radius: 12px;
+      gap: 10px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
     }
 
-    .note-text {
-      word-break: break-word;
+    .task-item.important {
+      border-left: 4px solid var(--today);
+      background: var(--surface-soft);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex: 1;
     }
 
-    .empty-msg {
-      margin: 0;
+    .task-text.done {
+      text-decoration: line-through;
       color: var(--muted);
-      font-size: 0.98rem;
     }
 
-    .footer-note {
-      font-size: 0.88rem;
-      color: var(--muted);
+    .tag-pill {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .empty-state {
       text-align: center;
-      padding-bottom: 12px;
+      color: var(--muted);
+      padding: 22px 10px;
+      margin: 0;
+    }
+
+    /* Modal de Ajustes */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    .setting-row label.title {
+      font-weight: 600;
+      display: block;
+    }
+
+    .setting-row small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <section class="card" aria-label="Calendario mensual">
-      <div class="month-header">
-        <button type="button" id="prevMonth" aria-label="Mes anterior">Anterior</button>
-        <h1 class="month-title" id="monthTitle"></h1>
-        <button type="button" id="nextMonth" aria-label="Mes siguiente">Siguiente</button>
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="appTitle">Agenda diaria</h1>
+        <p id="greetingLine">Cargando día...</p>
+      </div>
+      <div class="nav-group">
+        <button type="button" id="openSettingsBtn" class="primary">Ajustes</button>
+      </div>
+    </header>
+
+    <div class="festival-banner" id="festivalBanner">
+      <span id="festivalText"></span>
+      <button type="button" id="resetFestivalOverrideBtn" style="display:none;">Volver a auto</button>
+    </div>
+
+    <div class="quote-card" id="quoteCard">
+      <span id="quoteText"></span>
+      <button type="button" id="nextQuoteBtn" title="Otra frase">↻</button>
+    </div>
+
+    <nav class="nav-bar" aria-label="Navegación de fecha">
+      <div class="nav-group">
+        <button type="button" id="prevDayBtn">← Ayer</button>
+        <button type="button" id="todayBtn">Hoy</button>
+        <button type="button" id="nextDayBtn">Mañana →</button>
+      </div>
+      <div class="nav-group">
+        <span class="date-title" id="currentDateLabel"></span>
+        <span class="today-badge" id="todayBadge" style="display:none;">HOY</span>
+        <input type="date" id="datePicker" aria-label="Elegir fecha" />
+      </div>
+    </nav>
+
+    <form class="task-form" id="taskForm">
+      <input type="text" id="taskInput" placeholder="Añadir nota o tarea para este día..." required />
+      <select id="taskTag" aria-label="Etiqueta">
+        <option value="">Sin etiqueta</option>
+        <option value="Importante">⭐ Importante</option>
+        <option value="Cita">🩺 Cita</option>
+        <option value="Recado">🛒 Recado</option>
+        <option value="Casa">🏠 Casa</option>
+      </select>
+      <button type="submit" class="primary">Añadir</button>
+    </form>
+
+    <main class="card">
+      <div class="recurring-box" id="recurringBox"></div>
+      <ul class="task-list" id="taskList"></ul>
+      <p class="empty-state" id="emptyState" style="display:none;">No hay tareas ni notas apuntadas para este día.</p>
+    </main>
+  </div>
+
+  <!-- MODAL DE AJUSTES -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Ajustes de la agenda</h2>
+        <button type="button" id="closeSettingsBtn">✕ Cerrar</button>
       </div>
 
-      <div class="weekdays" aria-hidden="true">
-        <div>Lun</div>
-        <div>Mar</div>
-        <div>Mié</div>
-        <div>Jue</div>
-        <div>Vie</div>
-        <div>Sáb</div>
-        <div>Dom</div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-apariencia">1. Apariencia</button>
+        <button type="button" class="tab-btn" data-tab="tab-fechas">2. Fechas anuales</button>
+        <button type="button" class="tab-btn" data-tab="tab-audio">3. Música y sonidos</button>
+        <button type="button" class="tab-btn" data-tab="tab-extras">4. Extras</button>
+        <button type="button" class="tab-btn" data-tab="tab-respaldo">5. Copia</button>
       </div>
-      <div class="days-grid" id="daysGrid"></div>
-    </section>
 
-    <section class="card" aria-label="Detalles del día">
-      <h2 class="panel-title" id="selectedDayTitle"></h2>
+      <!-- 1. APARIENCIA Y FONDO -->
+      <section class="tab-panel active" id="tab-apariencia">
+        <div class="setting-row">
+          <div>
+            <label class="title" for="themeSelect">Tema de color base</label>
+            <small>Cambia tonos generales de la agenda</small>
+          </div>
+          <select id="themeSelect">
+            <option value="clasico">Clásico cálido</option>
+            <option value="calma-verde">Calma verde</option>
+            <option value="brisa-azul">Brisa azul</option>
+            <option value="oscuro-suave">Oscuro suave</option>
+          </select>
+        </div>
 
-      <div class="categories" id="categoriesBar" role="tablist" aria-label="Secciones del día"></div>
+        <div class="setting-row">
+          <div>
+            <label class="title" for="festivalModeSelect">Diseño por fecha especial</label>
+            <small>Automático en Navidad, Halloween o cumpleaños; o forzar/probar uno</small>
+          </div>
+          <select id="festivalModeSelect">
+            <option value="auto">Automático según la fecha</option>
+            <option value="none">Desactivado (normal)</option>
+            <option value="navidad">Forzar diseño navideño</option>
+            <option value="halloween">Forzar diseño Halloween</option>
+            <option value="cumpleanos">Forzar diseño cumpleaños</option>
+          </select>
+        </div>
 
-      <form class="add-row" id="noteForm">
-        <input
-          type="text"
-          id="noteInput"
-          placeholder="Escribe una nota corta..."
-          autocomplete="off"
-        />
-        <button type="submit" class="primary">Añadir</button>
-      </form>
+        <div class="setting-row">
+          <div>
+            <label class="title" for="dynamicBgToggle">Fondo con cambio suave de color</label>
+            <small>Aplica una transición lenta y sutil en el fondo</small>
+          </div>
+          <input type="checkbox" id="dynamicBgToggle" />
+        </div>
 
-      <ul class="notes-list" id="notesList"></ul>
-    </section>
+        <div class="setting-row">
+          <div>
+            <label class="title" for="ambientDotsToggle">Destellos suaves flotantes</label>
+            <small>Pequeños puntos discretos de ambiente</small>
+          </div>
+          <input type="checkbox" id="ambientDotsToggle" />
+        </div>
+      </section>
 
-    <p class="footer-note">Guardado automáticamente en este navegador.</p>
-  </main>
+      <!-- 2. FECHAS ANUALES Y CELEBRACIONES -->
+      <section class="tab-panel" id="tab-fechas">
+        <div class="setting-row">
+          <div>
+            <label class="title">Fechas predeterminadas (con diseño especial)</label>
+            <small>Activa o desactiva celebraciones típicas cada año</small>
+          </div>
+        </div>
+        <div class="events-list" id="presetEventsList"></div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title">Fechas personalizadas cada año</label>
+            <small>Cumpleaños de hijos, amigas, aniversarios...</small>
+          </div>
+        </div>
+        <form class="inline-form" id="customEventForm">
+          <input type="text" id="customEventTitle" placeholder="Ej: Cumple de María" required style="flex:1 1 160px;" />
+          <input type="text" id="customEventMMDD" placeholder="MM-DD (ej: 12-25)" pattern="\d{2}-\d{2}" title="Formato MM-DD, por ejemplo 11-30" required style="width:125px;" />
+          <select id="customEventStyle">
+            <option value="cumpleanos">🎂 Estilo cumple</option>
+            <option value="navidad">🎄 Estilo Navidad</option>
+            <option value="halloween">🎃 Estilo Halloween</option>
+            <option value="normal">📌 Sin cambio visual</option>
+          </select>
+          <button type="submit" class="primary">Guardar fecha</button>
+        </form>
+        <div class="events-list" id="customEventsList"></div>
+      </section>
+
+      <!-- 3. MÚSICA Y SONIDOS -->
+      <section class="tab-panel" id="tab-audio">
+        <div class="setting-row">
+          <div>
+            <label class="title" for="musicToggle">Música de fondo suave</label>
+            <small>Se inicia al activarla (respetando el permiso del navegador)</small>
+          </div>
+          <input type="checkbox" id="musicToggle" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="musicStyleSelect">Ambiente musical</label>
+            <small>Elige la melodía suave generada en el navegador</small>
+          </div>
+          <select id="musicStyleSelect">
+            <option value="calma">Calma matinal</option>
+            <option value="noche">Brisa nocturna</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="volumeRange">Volumen general</label>
+            <small>Ajusta el volumen de música y clics</small>
+          </div>
+          <input type="range" id="volumeRange" min="0" max="100" value="35" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="uiSoundsToggle">Sonidos suaves al marcar o guardar</label>
+            <small>Pequeño aviso sonoro al completar o añadir tareas</small>
+          </div>
+          <input type="checkbox" id="uiSoundsToggle" />
+        </div>
+      </section>
+
+      <!-- 4. EXTRAS DEL DÍA -->
+      <section class="tab-panel" id="tab-extras">
+        <div class="setting-row">
+          <div>
+            <label class="title" for="largeFontToggle">Letra más grande</label>
+            <small>Facilita la lectura en pantallas de móvil</small>
+          </div>
+          <input type="checkbox" id="largeFontToggle" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="quotesToggle">Mostrar frase del día</label>
+            <small>Mensaje breve arriba de la agenda</small>
+          </div>
+          <input type="checkbox" id="quotesToggle" />
+        </div>
+      </section>
+
+      <!-- 5. COPIA DE SEGURIDAD -->
+      <section class="tab-panel" id="tab-respaldo">
+        <div class="setting-row">
+          <div>
+            <label class="title">Exportar copia de seguridad</label>
+            <small>Descarga un archivo con todas las notas, fechas y ajustes</small>
+          </div>
+          <button type="button" id="exportBtn" class="primary">Descargar copia</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title">Restaurar copia de seguridad</label>
+            <small>Carga un archivo de copia guardado anteriormente</small>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" />
+        </div>
+      </section>
+    </div>
+  </div>
 
   <script>
-    const CATEGORIES = [
-      { id: "avisos", label: "Avisos" },
-      { id: "compra", label: "Compra" },
-      { id: "actividades", label: "Actividades" },
-      { id: "recados", label: "Recados / Casa" },
-      { id: "notas", label: "Notas / Ideas" }
+    const STORAGE_KEYS = {
+      tasks: "agenda_diaria_tasks_v1",
+      settings: "agenda_diaria_settings_v1"
+    };
+
+    const QUOTES = [
+      "Un paso tranquilo cada día construye una semana ordenada.",
+      "Lo importante primero, el resto irá encontrando su momento.",
+      "Cuidar los pequeños detalles también es cuidarse a uno mismo.",
+      "Hoy es buen día para tachar algo pendiente y respirar con calma."
     ];
 
-    const STORAGE_KEY = "agenda_diaria_notas_v1";
+    const DEFAULT_PRESETS = [
+      { id: "halloween", mmdd: "10-31", title: "🎃 Halloween", style: "halloween", enabled: true },
+      { id: "navidad", mmdd: "12-25", title: "🎄 Navidad", style: "navidad", enabled: true },
+      { id: "nochevieja", mmdd: "12-31", title: "🥂 Nochevieja", style: "navidad", enabled: true },
+      { id: "reyes", mmdd: "01-06", title: "👑 Día de Reyes", style: "navidad", enabled: true }
+    ];
 
-    const today = new Date();
-    let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth();
-    let selectedDateKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
-    let activeCategory = CATEGORIES[0].id;
-    let store = loadStore();
+    const DEFAULT_SETTINGS = {
+      theme: "clasico",
+      festivalMode: "auto",
+      dynamicBg: false,
+      ambientDots: false,
+      largeFont: false,
+      showQuotes: true,
+      quoteIndex: 0,
+      musicEnabled: false,
+      musicStyle: "calma",
+      volume: 35,
+      uiSounds: true,
+      presetEvents: DEFAULT_PRESETS,
+      customEvents: []
+    };
 
-    const monthTitleEl = document.getElementById("monthTitle");
-    const daysGridEl = document.getElementById("daysGrid");
-    const selectedDayTitleEl = document.getElementById("selectedDayTitle");
-    const categoriesBarEl = document.getElementById("categoriesBar");
-    const noteFormEl = document.getElementById("noteForm");
-    const noteInputEl = document.getElementById("noteInput");
-    const notesListEl = document.getElementById("notesList");
-
-    function loadStore() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch {
-        return {};
-      }
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function saveStore() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      } catch {
-        // Si el almacenamiento no está disponible, evita fallos en pantalla
-      }
-    }
-
-    function formatDateKey(year, month, day) {
-      const m = String(month + 1).padStart(2, "0");
-      const d = String(day).padStart(2, "0");
-      return `${year}-${m}-${d}`;
+    function toMMDD(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${m}-${d}`;
     }
 
     function parseDateKey(key) {
@@ -358,196 +782,535 @@
       return new Date(y, m - 1, d);
     }
 
-    function getDayData(dateKey) {
-      if (!store[dateKey]) {
-        store[dateKey] = {};
+    function loadTasks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || {};
+      } catch {
+        return {};
       }
-      for (const cat of CATEGORIES) {
-        if (!Array.isArray(store[dateKey][cat.id])) {
-          store[dateKey][cat.id] = [];
-        }
-      }
-      return store[dateKey];
     }
 
-    function dayHasAnyNote(dateKey) {
-      const dayObj = store[dateKey];
-      if (!dayObj) return false;
-      return CATEGORIES.some((cat) => Array.isArray(dayObj[cat.id]) && dayObj[cat.id].length > 0);
+    function saveTasks(tasksObj) {
+      localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasksObj));
     }
 
-    function renderCalendar() {
-      const firstOfMonth = new Date(viewYear, viewMonth, 1);
-      const lastOfMonth = new Date(viewYear, viewMonth + 1, 0);
-      const totalDays = lastOfMonth.getDate();
+    function loadSettings() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings)) || {};
+        const merged = {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          presetEvents: Array.isArray(parsed.presetEvents) && parsed.presetEvents.length
+            ? parsed.presetEvents
+            : DEFAULT_PRESETS.map((p) => ({ ...p })),
+          customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : []
+        };
+        return merged;
+      } catch {
+        return { ...DEFAULT_SETTINGS, presetEvents: DEFAULT_PRESETS.map((p) => ({ ...p })), customEvents: [] };
+      }
+    }
 
-      // Lunes = 0 ... Domingo = 6
-      const startWeekday = (firstOfMonth.getDay() + 6) % 7;
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    }
+
+    let tasksByDate = loadTasks();
+    let settings = loadSettings();
+    let currentDateKey = toDateKey(new Date());
+
+    // Audio suave con Web Audio API (sin dependencias externas)
+    let audioCtx = null;
+    let musicTimer = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playUiTone(freq = 520, duration = 0.09) {
+      if (!settings.uiSounds) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const vol = (settings.volume / 100) * 0.14;
+      gain.gain.setValueAtTime(Math.max(0.0001, vol), ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      if (!settings.musicEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const notes = settings.musicStyle === "noche"
+        ? [220, 261.63, 329.63, 293.66, 246.94]
+        : [261.63, 329.63, 392.0, 329.63, 349.23];
+      let step = 0;
+
+      const tick = () => {
+        if (!settings.musicEnabled || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        const vol = (settings.volume / 100) * 0.06;
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0002, vol), audioCtx.currentTime + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.15);
+        step++;
+      };
+
+      tick();
+      musicTimer = setInterval(tick, 2200);
+    }
+
+    function stopMusicLoop() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    function buildAmbientDots() {
+      const layer = document.getElementById("ambientLayer");
+      layer.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        const size = 8 + (i % 4) * 6;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(i * 7.3) % 96}%`;
+        dot.style.animationDuration = `${14 + (i % 5) * 4}s`;
+        dot.style.animationDelay = `${-(i * 2.1)}s`;
+        layer.appendChild(dot);
+      }
+    }
+
+    function getMatchingRecurringEvents(dateKey) {
+      const mmdd = toMMDD(parseDateKey(dateKey));
+      const presets = (settings.presetEvents || []).filter((ev) => ev.enabled && ev.mmdd === mmdd);
+      const customs = (settings.customEvents || []).filter((ev) => ev.mmdd === mmdd);
+      return [...presets, ...customs];
+    }
+
+    function resolveActiveFestival(matchingEvents) {
+      if (settings.festivalMode && settings.festivalMode !== "auto") {
+        return settings.festivalMode === "none" ? "" : settings.festivalMode;
+      }
+      const styled = matchingEvents.find((ev) => ev.style && ev.style !== "normal");
+      return styled ? styled.style : "";
+    }
+
+    function applyVisualSettings(matchingEvents) {
+      document.body.dataset.theme = settings.theme || "clasico";
+      const festival = resolveActiveFestival(matchingEvents);
+      if (festival) {
+        document.body.dataset.festival = festival;
+      } else {
+        delete document.body.dataset.festival;
+      }
+
+      document.body.classList.toggle("dynamic-bg", Boolean(settings.dynamicBg));
+      document.body.classList.toggle("show-ambient", Boolean(settings.ambientDots));
+      document.body.classList.toggle("font-large", Boolean(settings.largeFont));
+
+      const banner = document.getElementById("festivalBanner");
+      const bannerText = document.getElementById("festivalText");
+      const resetOverrideBtn = document.getElementById("resetFestivalOverrideBtn");
+
+      if (festival) {
+        const names = {
+          navidad: "🎄 Modo navideño activo",
+          halloween: "🎃 Modo Halloween activo",
+          cumpleanos: "🎂 Modo celebración / cumpleaños activo"
+        };
+        bannerText.textContent = names[festival] || "✨ Diseño especial activo";
+        banner.classList.add("active");
+        resetOverrideBtn.style.display = settings.festivalMode !== "auto" ? "inline-block" : "none";
+      } else {
+        banner.classList.remove("active");
+        resetOverrideBtn.style.display = "none";
+      }
+
+      const quoteCard = document.getElementById("quoteCard");
+      const quoteText = document.getElementById("quoteText");
+      quoteCard.classList.toggle("hidden", !settings.showQuotes);
+      const idx = Math.abs(Number(settings.quoteIndex) || 0) % QUOTES.length;
+      quoteText.textContent = QUOTES[idx];
+    }
+
+    function renderDay() {
+      const dateObj = parseDateKey(currentDateKey);
+      const todayKey = toDateKey(new Date());
+      const matchingEvents = getMatchingRecurringEvents(currentDateKey);
+
+      applyVisualSettings(matchingEvents);
 
       const formatter = new Intl.DateTimeFormat("es-ES", {
+        weekday: "long",
+        day: "numeric",
         month: "long",
         year: "numeric"
       });
-      monthTitleEl.textContent = formatter.format(firstOfMonth);
 
-      daysGridEl.innerHTML = "";
+      document.getElementById("greetingLine").textContent =
+        currentDateKey === todayKey ? "Hoy es un buen día para organizar" : "Consultando fecha seleccionada";
+      document.getElementById("currentDateLabel").textContent = formatter.format(dateObj);
+      document.getElementById("todayBadge").style.display = currentDateKey === todayKey ? "inline-block" : "none";
+      document.getElementById("datePicker").value = currentDateKey;
 
-      for (let i = 0; i < startWeekday; i++) {
-        const emptyCell = document.createElement("div");
-        emptyCell.className = "day-btn empty";
-        emptyCell.setAttribute("aria-hidden", "true");
-        daysGridEl.appendChild(emptyCell);
-      }
-
-      const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
-
-      for (let day = 1; day <= totalDays; day++) {
-        const key = formatDateKey(viewYear, viewMonth, day);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-btn";
-        if (key === todayKey) btn.classList.add("today");
-        if (key === selectedDateKey) btn.classList.add("selected");
-
-        const numSpan = document.createElement("span");
-        numSpan.className = "day-num";
-        numSpan.textContent = String(day);
-
-        const dotsWrap = document.createElement("span");
-        dotsWrap.className = "dots";
-        if (dayHasAnyNote(key)) {
-          const dot = document.createElement("span");
-          dot.className = "dot";
-          dotsWrap.appendChild(dot);
-        }
-
-        btn.appendChild(numSpan);
-        btn.appendChild(dotsWrap);
-
-        btn.addEventListener("click", () => {
-          selectedDateKey = key;
-          render();
-        });
-
-        daysGridEl.appendChild(btn);
-      }
-    }
-
-    function renderDayPanel() {
-      const dateObj = parseDateKey(selectedDateKey);
-      const dayFormatter = new Intl.DateTimeFormat("es-ES", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
+      const recurringBox = document.getElementById("recurringBox");
+      recurringBox.innerHTML = "";
+      matchingEvents.forEach((ev) => {
+        const row = document.createElement("div");
+        row.className = "recurring-item";
+        row.textContent = `${ev.title} (${ev.mmdd} · cada año)`;
+        recurringBox.appendChild(row);
       });
-      selectedDayTitleEl.textContent = dayFormatter.format(dateObj);
 
-      const dayData = getDayData(selectedDateKey);
+      const dayTasks = tasksByDate[currentDateKey] || [];
+      const listEl = document.getElementById("taskList");
+      const emptyEl = document.getElementById("emptyState");
+      listEl.innerHTML = "";
 
-      categoriesBarEl.innerHTML = "";
-      for (const cat of CATEGORIES) {
-        const count = dayData[cat.id].length;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cat-btn";
-        btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", String(cat.id === activeCategory));
-        if (cat.id === activeCategory) {
-          btn.classList.add("active");
-        }
+      if (dayTasks.length === 0) {
+        emptyEl.style.display = "block";
+      } else {
+        emptyEl.style.display = "none";
+        dayTasks.forEach((item, index) => {
+          const li = document.createElement("li");
+          li.className = `task-item${item.tag === "Importante" ? " important" : ""}`;
 
-        const labelSpan = document.createElement("span");
-        labelSpan.textContent = cat.label;
+          const left = document.createElement("div");
+          left.className = "task-left";
 
-        const countSpan = document.createElement("span");
-        countSpan.className = "cat-count";
-        countSpan.textContent = String(count);
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(item.done);
+          checkbox.addEventListener("change", () => {
+            dayTasks[index].done = checkbox.checked;
+            saveTasks(tasksByDate);
+            playUiTone(checkbox.checked ? 660 : 440, 0.08);
+            renderDay();
+          });
 
-        btn.appendChild(labelSpan);
-        btn.appendChild(countSpan);
+          const span = document.createElement("span");
+          span.className = `task-text${item.done ? " done" : ""}`;
+          span.textContent = item.text;
 
-        btn.addEventListener("click", () => {
-          activeCategory = cat.id;
-          renderDayPanel();
+          left.appendChild(checkbox);
+          left.appendChild(span);
+
+          if (item.tag) {
+            const pill = document.createElement("span");
+            pill.className = "tag-pill";
+            pill.textContent = item.tag;
+            left.appendChild(pill);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", () => {
+            dayTasks.splice(index, 1);
+            if (dayTasks.length === 0) {
+              delete tasksByDate[currentDateKey];
+            }
+            saveTasks(tasksByDate);
+            playUiTone(330, 0.08);
+            renderDay();
+          });
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          listEl.appendChild(li);
         });
-
-        categoriesBarEl.appendChild(btn);
       }
+    }
 
-      const activeCatObj = CATEGORIES.find((c) => c.id === activeCategory);
-      noteInputEl.placeholder = `Añadir a ${activeCatObj ? activeCatObj.label : "la lista"}...`;
+    function syncSettingsUI() {
+      document.getElementById("themeSelect").value = settings.theme;
+      document.getElementById("festivalModeSelect").value = settings.festivalMode;
+      document.getElementById("dynamicBgToggle").checked = Boolean(settings.dynamicBg);
+      document.getElementById("ambientDotsToggle").checked = Boolean(settings.ambientDots);
+      document.getElementById("largeFontToggle").checked = Boolean(settings.largeFont);
+      document.getElementById("quotesToggle").checked = Boolean(settings.showQuotes);
+      document.getElementById("musicToggle").checked = Boolean(settings.musicEnabled);
+      document.getElementById("musicStyleSelect").value = settings.musicStyle;
+      document.getElementById("volumeRange").value = settings.volume;
+      document.getElementById("uiSoundsToggle").checked = Boolean(settings.uiSounds);
 
-      const items = dayData[activeCategory];
-      notesListEl.innerHTML = "";
-
-      if (items.length === 0) {
-        const li = document.createElement("li");
-        li.className = "empty-msg";
-        li.textContent = "No hay nada apuntado aquí todavía.";
-        notesListEl.appendChild(li);
-        return;
-      }
-
-      items.forEach((text, index) => {
-        const li = document.createElement("li");
-        li.className = "note-item";
-
-        const textSpan = document.createElement("span");
-        textSpan.className = "note-text";
-        textSpan.textContent = text;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger";
-        delBtn.textContent = "Borrar";
-        delBtn.addEventListener("click", () => {
-          items.splice(index, 1);
-          saveStore();
-          render();
+      const presetContainer = document.getElementById("presetEventsList");
+      presetContainer.innerHTML = "";
+      settings.presetEvents.forEach((ev, idx) => {
+        const div = document.createElement("div");
+        div.className = "event-row";
+        div.innerHTML = `<span><strong>${ev.title}</strong> · ${ev.mmdd}</span>`;
+        const toggle = document.createElement("input");
+        toggle.type = "checkbox";
+        toggle.checked = Boolean(ev.enabled);
+        toggle.addEventListener("change", () => {
+          settings.presetEvents[idx].enabled = toggle.checked;
+          saveSettings();
+          renderDay();
         });
+        div.appendChild(toggle);
+        presetContainer.appendChild(div);
+      });
 
-        li.appendChild(textSpan);
-        li.appendChild(delBtn);
-        notesListEl.appendChild(li);
+      const customContainer = document.getElementById("customEventsList");
+      customContainer.innerHTML = "";
+      settings.customEvents.forEach((ev, idx) => {
+        const div = document.createElement("div");
+        div.className = "event-row";
+        const span = document.createElement("span");
+        span.textContent = `${ev.title} (${ev.mmdd}) · ${ev.style}`;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Quitar";
+        del.addEventListener("click", () => {
+          settings.customEvents.splice(idx, 1);
+          saveSettings();
+          syncSettingsUI();
+          renderDay();
+        });
+        div.appendChild(span);
+        div.appendChild(del);
+        customContainer.appendChild(div);
       });
     }
 
-    function render() {
-      renderCalendar();
-      renderDayPanel();
+    function shiftDay(offsetDays) {
+      const d = parseDateKey(currentDateKey);
+      d.setDate(d.getDate() + offsetDays);
+      currentDateKey = toDateKey(d);
+      playUiTone(500, 0.06);
+      renderDay();
     }
 
-    document.getElementById("prevMonth").addEventListener("click", () => {
-      viewMonth -= 1;
-      if (viewMonth < 0) {
-        viewMonth = 11;
-        viewYear -= 1;
+    // Eventos principales
+    document.getElementById("prevDayBtn").addEventListener("click", () => shiftDay(-1));
+    document.getElementById("nextDayBtn").addEventListener("click", () => shiftDay(1));
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      currentDateKey = toDateKey(new Date());
+      playUiTone(540, 0.06);
+      renderDay();
+    });
+
+    document.getElementById("datePicker").addEventListener("change", (e) => {
+      if (e.target.value) {
+        currentDateKey = e.target.value;
+        renderDay();
       }
-      renderCalendar();
     });
 
-    document.getElementById("nextMonth").addEventListener("click", () => {
-      viewMonth += 1;
-      if (viewMonth > 11) {
-        viewMonth = 0;
-        viewYear += 1;
+    document.getElementById("taskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("taskInput");
+      const tagSel = document.getElementById("taskTag");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!tasksByDate[currentDateKey]) {
+        tasksByDate[currentDateKey] = [];
       }
-      renderCalendar();
+      tasksByDate[currentDateKey].push({
+        text,
+        tag: tagSel.value,
+        done: false
+      });
+      saveTasks(tasksByDate);
+      input.value = "";
+      tagSel.value = "";
+      playUiTone(600, 0.09);
+      renderDay();
     });
 
-    noteFormEl.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const value = noteInputEl.value.trim();
-      if (!value) return;
-
-      const dayData = getDayData(selectedDateKey);
-      dayData[activeCategory].push(value);
-      noteInputEl.value = "";
-      saveStore();
-      render();
+    document.getElementById("nextQuoteBtn").addEventListener("click", () => {
+      settings.quoteIndex = ((Number(settings.quoteIndex) || 0) + 1) % QUOTES.length;
+      saveSettings();
+      renderDay();
     });
 
-    render();
+    document.getElementById("resetFestivalOverrideBtn").addEventListener("click", () => {
+      settings.festivalMode = "auto";
+      saveSettings();
+      syncSettingsUI();
+      renderDay();
+    });
+
+    // Modal y pestañas de Ajustes
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      syncSettingsUI();
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Controles de Ajustes
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      settings.theme = e.target.value;
+      saveSettings();
+      renderDay();
+    });
+
+    document.getElementById("festivalModeSelect").addEventListener("change", (e) => {
+      settings.festivalMode = e.target.value;
+      saveSettings();
+      renderDay();
+    });
+
+    document.getElementById("dynamicBgToggle").addEventListener("change", (e) => {
+      settings.dynamicBg = e.target.checked;
+      saveSettings();
+      renderDay();
+    });
+
+    document.getElementById("ambientDotsToggle").addEventListener("change", (e) => {
+      settings.ambientDots = e.target.checked;
+      saveSettings();
+      renderDay();
+    });
+
+    document.getElementById("customEventForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("customEventTitle");
+      const mmddInput = document.getElementById("customEventMMDD");
+      const styleSel = document.getElementById("customEventStyle");
+      const title = titleInput.value.trim();
+      const mmdd = mmddInput.value.trim();
+      if (!title || !/^\d{2}-\d{2}$/.test(mmdd)) return;
+
+      settings.customEvents.push({
+        id: `custom_${Date.now()}`,
+        title,
+        mmdd,
+        style: styleSel.value
+      });
+      saveSettings();
+      titleInput.value = "";
+      mmddInput.value = "";
+      styleSel.value = "cumpleanos";
+      syncSettingsUI();
+      renderDay();
+    });
+
+    document.getElementById("musicToggle").addEventListener("change", (e) => {
+      settings.musicEnabled = e.target.checked;
+      saveSettings();
+      if (settings.musicEnabled) startMusicLoop();
+      else stopMusicLoop();
+    });
+
+    document.getElementById("musicStyleSelect").addEventListener("change", (e) => {
+      settings.musicStyle = e.target.value;
+      saveSettings();
+      if (settings.musicEnabled) startMusicLoop();
+    });
+
+    document.getElementById("volumeRange").addEventListener("input", (e) => {
+      settings.volume = Number(e.target.value);
+      saveSettings();
+    });
+
+    document.getElementById("uiSoundsToggle").addEventListener("change", (e) => {
+      settings.uiSounds = e.target.checked;
+      saveSettings();
+      if (settings.uiSounds) playUiTone(580, 0.08);
+    });
+
+    document.getElementById("largeFontToggle").addEventListener("change", (e) => {
+      settings.largeFont = e.target.checked;
+      saveSettings();
+      renderDay();
+    });
+
+    document.getElementById("quotesToggle").addEventListener("change", (e) => {
+      settings.showQuotes = e.target.checked;
+      saveSettings();
+      renderDay();
+    });
+
+    // Copia de seguridad exportar / importar
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        tasks: tasksByDate,
+        settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `agenda-diaria-copia-${toDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.tasks && typeof data.tasks === "object") {
+            tasksByDate = data.tasks;
+            saveTasks(tasksByDate);
+          }
+          if (data.settings && typeof data.settings === "object") {
+            settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            saveSettings();
+          }
+          syncSettingsUI();
+          renderDay();
+          alert("Copia restaurada correctamente.");
+        } catch {
+          alert("No se pudo leer el archivo de copia.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Inicio
+    buildAmbientDots();
+    renderDay();
   </script>
 </body>
 </html>
