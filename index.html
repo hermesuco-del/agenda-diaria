@@ -97,6 +97,30 @@
       --today: #d97724;
     }
 
+    body[data-festival="carnaval"] {
+      --bg: #faf4fc;
+      --surface: #ffffff;
+      --surface-soft: #f2e4f8;
+      --text: #291833;
+      --muted: #664978;
+      --border: #dec6e8;
+      --accent: #8e24aa;
+      --accent-soft: #fff3cd;
+      --today: #e65100;
+    }
+
+    body[data-festival="pascua"] {
+      --bg: #f3f9f6;
+      --surface: #ffffff;
+      --surface-soft: #e4f3ec;
+      --text: #1b2e26;
+      --muted: #4b695c;
+      --border: #c4dfd3;
+      --accent: #2e7d6b;
+      --accent-soft: #fff4d6;
+      --today: #d9822b;
+    }
+
     body.font-large {
       --font-scale: 1.16;
     }
@@ -303,6 +327,27 @@
       text-transform: capitalize;
     }
 
+    .calendar-year-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .year-select {
+      padding: 5px 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .mini-btn {
+      padding: 5px 8px;
+      font-size: 0.82rem;
+    }
+
     .calendar-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -384,7 +429,7 @@
     @media (min-width: 780px) {
       .workspace-grid {
         display: grid;
-        grid-template-columns: 340px 1fr;
+        grid-template-columns: 350px 1fr;
         gap: 14px;
         align-items: start;
       }
@@ -894,22 +939,30 @@
 
     <div class="workspace-grid">
       <aside class="calendar-card" aria-label="Calendario mensual">
+        <div class="calendar-year-bar">
+          <div class="nav-group">
+            <button type="button" class="mini-btn" id="prevYearBtn" title="Año anterior">« -1a</button>
+            <select id="calendarYearSelect" class="year-select" aria-label="Seleccionar año"></select>
+            <button type="button" class="mini-btn" id="nextYearBtn" title="Año siguiente">+1a »</button>
+          </div>
+          <button type="button" class="mini-btn" id="jump2028Btn">2028</button>
+        </div>
         <div class="calendar-header">
           <h2 class="calendar-month-title" id="calendarMonthTitle">Mes</h2>
           <div class="nav-group">
-            <button type="button" id="prevMonthBtn" title="Mes anterior">‹</button>
-            <button type="button" id="currentMonthBtn">Este mes</button>
-            <button type="button" id="nextMonthBtn" title="Mes siguiente">›</button>
+            <button type="button" class="mini-btn" id="prevMonthBtn" title="Mes anterior">‹</button>
+            <button type="button" class="mini-btn" id="currentMonthBtn">Este mes</button>
+            <button type="button" class="mini-btn" id="nextMonthBtn" title="Mes siguiente">›</button>
           </div>
         </div>
         <div class="calendar-weekdays">
-          <span>L</span>
-          <span>M</span>
-          <span>X</span>
-          <span>J</span>
-          <span>V</span>
-          <span>S</span>
-          <span>D</span>
+          <span class="wd-lbl">L</span>
+          <span class="wd-lbl">M</span>
+          <span class="wd-lbl">X</span>
+          <span class="wd-lbl">J</span>
+          <span class="wd-lbl">V</span>
+          <span class="wd-lbl">S</span>
+          <span class="wd-lbl">D</span>
         </div>
         <div class="calendar-grid" id="calendarGrid"></div>
       </aside>
@@ -925,7 +978,7 @@
             <option value="Recado">🛒 Recado</option>
             <option value="Casa">🏠 Casa</option>
           </select>
-          <button type="submit" class="primary">Añadir</button>
+          <button type="submit" class="primary" id="addTaskBtn">Añadir</button>
         </form>
 
         <main class="card">
@@ -950,19 +1003,19 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="tab-apariencia">1. Apariencia</button>
-        <button type="button" class="tab-btn" data-tab="tab-fechas">2. Fechas anuales</button>
-        <button type="button" class="tab-btn" data-tab="tab-audio">3. Música y sonidos</button>
-        <button type="button" class="tab-btn" data-tab="tab-extras">4. Extras</button>
-        <button type="button" class="tab-btn" data-tab="tab-respaldo">5. Copia</button>
+        <button type="button" class="tab-btn active" data-tab="tab-apariencia" id="tabBtnApariencia">1. Apariencia</button>
+        <button type="button" class="tab-btn" data-tab="tab-fechas" id="tabBtnFechas">2. Fechas anuales</button>
+        <button type="button" class="tab-btn" data-tab="tab-audio" id="tabBtnAudio">3. Música y sonidos</button>
+        <button type="button" class="tab-btn" data-tab="tab-extras" id="tabBtnExtras">4. Extras</button>
+        <button type="button" class="tab-btn" data-tab="tab-respaldo" id="tabBtnRespaldo">5. Copia</button>
       </div>
 
       <!-- 1. APARIENCIA Y FONDO -->
       <section class="tab-panel active" id="tab-apariencia">
         <div class="setting-row">
           <div>
-            <label class="title" for="themeSelect">Tema de color base</label>
-            <small>Cambia tonos generales de la agenda</small>
+            <label class="title" for="themeSelect" id="lblTheme">Tema de color base</label>
+            <small id="descTheme">Cambia tonos generales de la agenda</small>
           </div>
           <select id="themeSelect">
             <option value="clasico">Clásico cálido</option>
@@ -974,40 +1027,42 @@
 
         <div class="setting-row">
           <div>
-            <label class="title" for="festivalModeSelect">Diseño por fecha especial</label>
-            <small>Automático en Navidad, Halloween o cumpleaños; o forzar/probar uno</small>
+            <label class="title" for="festivalModeSelect" id="lblFestivalMode">Diseño por fecha especial</label>
+            <small id="descFestivalMode">Automático en fechas especiales; o forzar/probar uno</small>
           </div>
           <select id="festivalModeSelect">
             <option value="auto">Automático según la fecha</option>
             <option value="none">Desactivado (normal)</option>
             <option value="navidad">Forzar diseño navideño</option>
             <option value="halloween">Forzar diseño Halloween</option>
+            <option value="carnaval">Forzar diseño Carnaval</option>
+            <option value="pascua">Forzar diseño Pascua</option>
             <option value="cumpleanos">Forzar diseño cumpleaños</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="dynamicBgToggle">Fondo con cambio suave de color</label>
-            <small>Aplica una transición lenta y sutil en el fondo</small>
+            <label class="title" for="dynamicBgToggle" id="lblDynamicBg">Fondo con cambio suave de color</label>
+            <small id="descDynamicBg">Aplica una transición lenta y sutil en el fondo</small>
           </div>
           <input type="checkbox" id="dynamicBgToggle" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="ambientDotsToggle">Destellos suaves flotantes</label>
-            <small>Pequeños puntos discretos de ambiente</small>
+            <label class="title" for="ambientDotsToggle" id="lblAmbientDots">Destellos suaves flotantes</label>
+            <small id="descAmbientDots">Pequeños puntos discretos de ambiente</small>
           </div>
           <input type="checkbox" id="ambientDotsToggle" />
         </div>
 
         <div class="custom-bg-box" id="customWallpaperSection">
-          <h4>🖼️ Galería de fondos de pantalla</h4>
-          <small>Sube varias imágenes (JPG, PNG, WEBP...) y escoge la que quieras usar</small>
+          <h4 id="lblWallpaperGallery">🖼️ Galería de fondos de pantalla</h4>
+          <small id="descWallpaperGallery">Sube varias imágenes (JPG, PNG, WEBP...) y escoge la que quieras usar</small>
 
           <div class="upload-controls-row">
-            <label for="customBgInput" class="btn-upload-media">
+            <label for="customBgInput" class="btn-upload-media" id="btnAddWallpaperLabel">
               ➕ Añadir imagen
             </label>
             <input type="file" id="customBgInput" accept="image/*" multiple hidden />
@@ -1018,8 +1073,8 @@
 
           <div class="setting-row" style="margin: 0;">
             <div>
-              <label class="title" for="wallpaperOverlayRange">Suavidad del fondo</label>
-              <small>Ajusta cuánto se aclara/oscurece la imagen para leer mejor</small>
+              <label class="title" for="wallpaperOverlayRange" id="lblWallpaperOverlay">Suavidad del fondo</label>
+              <small id="descWallpaperOverlay">Ajusta cuánto se aclara/oscurece la imagen para leer mejor</small>
             </div>
             <input type="range" id="wallpaperOverlayRange" min="20" max="90" step="5" value="72" />
           </div>
@@ -1033,16 +1088,16 @@
       <section class="tab-panel" id="tab-fechas">
         <div class="setting-row">
           <div>
-            <label class="title">Fechas predeterminadas (con diseño especial)</label>
-            <small>Activa o desactiva celebraciones típicas cada año</small>
+            <label class="title" id="lblPresetEvents">Fechas predeterminadas (con diseño especial)</label>
+            <small id="descPresetEvents">Activa o desactiva celebraciones típicas cada año</small>
           </div>
         </div>
         <div class="events-list" id="presetEventsList"></div>
 
         <div class="setting-row">
           <div>
-            <label class="title">Fechas personalizadas cada año</label>
-            <small>Cumpleaños de hijos, amigas, aniversarios...</small>
+            <label class="title" id="lblCustomEvents">Fechas personalizadas cada año</label>
+            <small id="descCustomEvents">Cumpleaños, aniversarios, fechas señaladas...</small>
           </div>
         </div>
         <form class="inline-form" id="customEventForm">
@@ -1052,9 +1107,11 @@
             <option value="cumpleanos">🎂 Estilo cumple</option>
             <option value="navidad">🎄 Estilo Navidad</option>
             <option value="halloween">🎃 Estilo Halloween</option>
+            <option value="carnaval">🎭 Estilo Carnaval</option>
+            <option value="pascua">🐣 Estilo Pascua</option>
             <option value="normal">📌 Sin cambio visual</option>
           </select>
-          <button type="submit" class="primary">Guardar fecha</button>
+          <button type="submit" class="primary" id="saveCustomEventBtn">Guardar fecha</button>
         </form>
         <div class="events-list" id="customEventsList"></div>
       </section>
@@ -1063,16 +1120,16 @@
       <section class="tab-panel" id="tab-audio">
         <div class="setting-row">
           <div>
-            <label class="title" for="musicToggle">Música de fondo suave</label>
-            <small>Se inicia al activarla (respetando el permiso del navegador)</small>
+            <label class="title" for="musicToggle" id="lblMusicToggle">Música de fondo suave</label>
+            <small id="descMusicToggle">Se inicia al activarla (respetando el permiso del navegador)</small>
           </div>
           <input type="checkbox" id="musicToggle" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="musicStyleSelect">Ambiente musical</label>
-            <small>Elige la melodía suave generada en el navegador</small>
+            <label class="title" for="musicStyleSelect" id="lblMusicStyle">Ambiente musical</label>
+            <small id="descMusicStyle">Elige la melodía suave generada en el navegador</small>
           </div>
           <select id="musicStyleSelect">
             <option value="calma">Calma matinal</option>
@@ -1082,26 +1139,26 @@
 
         <div class="setting-row">
           <div>
-            <label class="title" for="volumeRange">Volumen general</label>
-            <small>Ajusta el volumen de música y clics</small>
+            <label class="title" for="volumeRange" id="lblVolume">Volumen general</label>
+            <small id="descVolume">Ajusta el volumen de música y clics</small>
           </div>
           <input type="range" id="volumeRange" min="0" max="100" value="35" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="uiSoundsToggle">Sonidos suaves al marcar o guardar</label>
-            <small>Pequeño aviso sonoro al completar o añadir tareas</small>
+            <label class="title" for="uiSoundsToggle" id="lblUiSounds">Sonidos suaves al marcar o guardar</label>
+            <small id="descUiSounds">Pequeño aviso sonoro al completar o añadir tareas</small>
           </div>
           <input type="checkbox" id="uiSoundsToggle" />
         </div>
 
         <div class="custom-music-box" id="customMusicSection">
-          <h4>🎧 Tus audios de concentración</h4>
-          <small>Sube varios audios (MP3, WAV, OGG...) y escoge cuál reproducir</small>
+          <h4 id="lblAudioLibrary">🎧 Tus audios de concentración</h4>
+          <small id="descAudioLibrary">Sube varios audios (MP3, WAV, OGG...) y escoge cuál reproducir</small>
 
           <div class="upload-controls-row">
-            <label for="customAudioInput" class="btn-upload-media">
+            <label for="customAudioInput" class="btn-upload-media" id="btnAddAudioLabel">
               ➕ Añadir audio
             </label>
             <input type="file" id="customAudioInput" accept="audio/*" multiple hidden />
@@ -1121,27 +1178,39 @@
         </div>
       </section>
 
-      <!-- 4. EXTRAS DEL DÍA -->
+      <!-- 4. EXTRAS DEL DÍA E IDIOMA -->
       <section class="tab-panel" id="tab-extras">
         <div class="setting-row">
           <div>
-            <label class="title" for="largeFontToggle">Letra más grande</label>
-            <small>Facilita la lectura en pantallas de móvil</small>
+            <label class="title" for="languageSelect" id="lblLanguage">Idioma / Language / Idioma</label>
+            <small id="descLanguage">Cambia el idioma de la agenda y de las fechas</small>
+          </div>
+          <select id="languageSelect">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="gl">Galego</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="largeFontToggle" id="lblLargeFont">Letra más grande</label>
+            <small id="descLargeFont">Facilita la lectura en pantallas</small>
           </div>
           <input type="checkbox" id="largeFontToggle" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="quotesToggle">Mostrar frase del día</label>
-            <small>Mensaje breve arriba de la agenda</small>
+            <label class="title" for="quotesToggle" id="lblQuotes">Mostrar frase del día</label>
+            <small id="descQuotes">Mensaje breve arriba de la agenda</small>
           </div>
           <input type="checkbox" id="quotesToggle" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title" for="notificationsToggle">Notificaciones del navegador</label>
+            <label class="title" for="notificationsToggle" id="lblNotifications">Notificaciones del navegador</label>
             <small id="notificationStatusText">Pide permiso y muestra avisos cuando la app está abierta</small>
           </div>
           <div class="nav-group">
@@ -1155,16 +1224,16 @@
       <section class="tab-panel" id="tab-respaldo">
         <div class="setting-row">
           <div>
-            <label class="title">Exportar copia de seguridad</label>
-            <small>Descarga un archivo con todas las notas, fechas y ajustes</small>
+            <label class="title" id="lblExport">Exportar copia de seguridad</label>
+            <small id="descExport">Descarga un archivo con todas las notas, fechas y ajustes</small>
           </div>
           <button type="button" id="exportBtn" class="primary">Descargar copia</button>
         </div>
 
         <div class="setting-row">
           <div>
-            <label class="title">Restaurar copia de seguridad</label>
-            <small>Carga un archivo de copia guardado anteriormente</small>
+            <label class="title" id="lblImport">Restaurar copia de seguridad</label>
+            <small id="descImport">Carga un archivo de copia guardado anteriormente</small>
           </div>
           <input type="file" id="importFileInput" accept=".json,application/json" />
         </div>
@@ -1178,21 +1247,194 @@
       settings: "agenda_diaria_settings_v1"
     };
 
-    const QUOTES = [
-      "Un paso tranquilo cada día construye una semana ordenada.",
-      "Lo importante primero, el resto irá encontrando su momento.",
-      "Cuidar los pequeños detalles también es cuidarse a uno mismo.",
-      "Hoy es buen día para tachar algo pendiente y respirar con calma."
-    ];
+    const TRANSLATIONS = {
+      es: {
+        locale: "es-ES",
+        appTitle: "Agenda diaria",
+        openSettings: "Ajustes",
+        greetingToday: "Hoy es un buen día para organizar",
+        greetingOther: "Consultando fecha seleccionada",
+        todayBadge: "HOY",
+        prevDay: "← Ayer",
+        todayBtn: "Hoy",
+        nextDay: "Mañana →",
+        currentMonthBtn: "Este mes",
+        weekdays: ["L", "M", "X", "J", "V", "S", "D"],
+        taskPlaceholder: "Añadir nota o tarea para este día...",
+        addBtn: "Añadir",
+        searchPlaceholder: "Buscar en este día...",
+        emptyDay: "No hay tareas ni notas apuntadas para este día.",
+        emptySearch: "No hay resultados para esa búsqueda en este día.",
+        deleteBtn: "Borrar",
+        removeBtn: "Quitar",
+        carryPending: (n) => `Traer pendientes de ayer (${n})`,
+        recurringSuffix: "cada año",
+        settingsTitle: "Ajustes de la agenda",
+        closeSettings: "✕ Cerrar",
+        tabApariencia: "1. Apariencia",
+        tabFechas: "2. Fechas anuales",
+        tabAudio: "3. Música y sonidos",
+        tabExtras: "4. Extras",
+        tabRespaldo: "5. Copia",
+        lblLanguage: "Idioma",
+        descLanguage: "Cambia el idioma de la agenda y de las fechas",
+        quotes: [
+          "Un paso tranquilo cada día construye una semana ordenada.",
+          "Lo importante primero, el resto irá encontrando su momento.",
+          "Cuidar los pequeños detalles también es cuidarse a uno mismo.",
+          "Hoy es buen día para tachar algo pendiente y respirar con calma."
+        ],
+        festivals: {
+          navidad: "🎄 Modo navideño activo",
+          halloween: "🎃 Modo Halloween activo",
+          carnaval: "🎭 Modo Carnaval activo",
+          pascua: "🐣 Modo Pascua activo",
+          cumpleanos: "🎂 Modo celebración / cumpleaños activo"
+        },
+        resetOverride: "Volver a auto",
+        presetTitles: {
+          halloween: "🎃 Halloween",
+          carnaval: "🎭 Carnaval",
+          pascua: "🐣 Pascua",
+          navidad: "🎄 Navidad",
+          nochevieja: "🥂 Nochevieja",
+          reyes: "👑 Día de Reyes"
+        },
+        notifTitleNewTask: "Nueva tarea en Agenda diaria",
+        notifTestTitle: "Prueba de notificación",
+        notifTestBody: "Las notificaciones funcionan en tu Agenda diaria.",
+        notifEnabledTitle: "Notificaciones activadas",
+        notifEnabledBody: "Recibirás avisos de tu Agenda diaria."
+      },
+      en: {
+        locale: "en-US",
+        appTitle: "Daily Planner",
+        openSettings: "Settings",
+        greetingToday: "Today is a great day to stay organized",
+        greetingOther: "Viewing selected date",
+        todayBadge: "TODAY",
+        prevDay: "← Yesterday",
+        todayBtn: "Today",
+        nextDay: "Tomorrow →",
+        currentMonthBtn: "This month",
+        weekdays: ["M", "T", "W", "T", "F", "S", "S"],
+        taskPlaceholder: "Add a note or task for this day...",
+        addBtn: "Add",
+        searchPlaceholder: "Search in this day...",
+        emptyDay: "No tasks or notes saved for this day.",
+        emptySearch: "No matching items for this search today.",
+        deleteBtn: "Delete",
+        removeBtn: "Remove",
+        carryPending: (n) => `Bring pending from yesterday (${n})`,
+        recurringSuffix: "every year",
+        settingsTitle: "Planner Settings",
+        closeSettings: "✕ Close",
+        tabApariencia: "1. Appearance",
+        tabFechas: "2. Annual Dates",
+        tabAudio: "3. Music & Sound",
+        tabExtras: "4. Extras",
+        tabRespaldo: "5. Backup",
+        lblLanguage: "Language",
+        descLanguage: "Switch the interface and date language",
+        quotes: [
+          "One calm step each day builds an organized week.",
+          "Important things first; the rest will find its moment.",
+          "Taking care of small details is also taking care of yourself.",
+          "Today is a good day to check something off and breathe calmly."
+        ],
+        festivals: {
+          navidad: "🎄 Christmas mode active",
+          halloween: "🎃 Halloween mode active",
+          carnaval: "🎭 Carnival mode active",
+          pascua: "🐣 Easter mode active",
+          cumpleanos: "🎂 Celebration / birthday mode active"
+        },
+        resetOverride: "Back to auto",
+        presetTitles: {
+          halloween: "🎃 Halloween",
+          carnaval: "🎭 Carnival",
+          pascua: "🐣 Easter",
+          navidad: "🎄 Christmas",
+          nochevieja: "🥂 New Year's Eve",
+          reyes: "👑 Epiphany"
+        },
+        notifTitleNewTask: "New task in Daily Planner",
+        notifTestTitle: "Notification test",
+        notifTestBody: "Notifications are working in your Daily Planner.",
+        notifEnabledTitle: "Notifications enabled",
+        notifEnabledBody: "You will get alerts from your Daily Planner."
+      },
+      gl: {
+        locale: "gl-ES",
+        appTitle: "Axenda diaria",
+        openSettings: "Axustes",
+        greetingToday: "Hoxe é un bo día para organizarse",
+        greetingOther: "Consultando a data seleccionada",
+        todayBadge: "HOXE",
+        prevDay: "← Onte",
+        todayBtn: "Hoxe",
+        nextDay: "Mañá →",
+        currentMonthBtn: "Este mes",
+        weekdays: ["L", "M", "M", "X", "V", "S", "D"],
+        taskPlaceholder: "Engadir nota ou tarefa para este día...",
+        addBtn: "Engadir",
+        searchPlaceholder: "Buscar neste día...",
+        emptyDay: "Non hai tarefas nin notas apuntadas neste día.",
+        emptySearch: "Non hai resultados para esa busca neste día.",
+        deleteBtn: "Borrar",
+        removeBtn: "Quitar",
+        carryPending: (n) => `Traer pendentes de onte (${n})`,
+        recurringSuffix: "cada ano",
+        settingsTitle: "Axustes da axenda",
+        closeSettings: "✕ Pechar",
+        tabApariencia: "1. Aparencia",
+        tabFechas: "2. Datas anuais",
+        tabAudio: "3. Música e sons",
+        tabExtras: "4. Extras",
+        tabRespaldo: "5. Copia",
+        lblLanguage: "Idioma",
+        descLanguage: "Cambia o idioma da axenda e das datas",
+        quotes: [
+          "Un paso tranquilo cada día constrúe unha semana ordenada.",
+          "O importante primeiro, o resto irá atopando o seu momento.",
+          "Coidar os pequenos detalles tamén é coidarse a un mesmo.",
+          "Hoxe é bo día para riscar algo pendente e respirar con calma."
+        ],
+        festivals: {
+          navidad: "🎄 Modo Nadal activo",
+          halloween: "🎃 Modo Halloween activo",
+          carnaval: "🎭 Modo Entroido activo",
+          pascua: "🐣 Modo Pascua activo",
+          cumpleanos: "🎂 Modo celebración / aniversario activo"
+        },
+        resetOverride: "Volver a auto",
+        presetTitles: {
+          halloween: "🎃 Halloween",
+          carnaval: "🎭 Entroido / Carnaval",
+          pascua: "🐣 Pascua",
+          navidad: "🎄 Nadal",
+          nochevieja: "🥂 Noitevella",
+          reyes: "👑 Día de Reis"
+        },
+        notifTitleNewTask: "Nova tarefa na Axenda diaria",
+        notifTestTitle: "Proba de notificación",
+        notifTestBody: "As notificacións funcionan na túa Axenda diaria.",
+        notifEnabledTitle: "Notificacións activadas",
+        notifEnabledBody: "Recibirás avisos da túa Axenda diaria."
+      }
+    };
 
     const DEFAULT_PRESETS = [
       { id: "halloween", mmdd: "10-31", title: "🎃 Halloween", style: "halloween", enabled: true },
+      { id: "carnaval", mmdd: "02-16", title: "🎭 Carnaval", style: "carnaval", enabled: true },
+      { id: "pascua", mmdd: "04-05", title: "🐣 Pascua", style: "pascua", enabled: true },
       { id: "navidad", mmdd: "12-25", title: "🎄 Navidad", style: "navidad", enabled: true },
       { id: "nochevieja", mmdd: "12-31", title: "🥂 Nochevieja", style: "navidad", enabled: true },
       { id: "reyes", mmdd: "01-06", title: "👑 Día de Reyes", style: "navidad", enabled: true }
     ];
 
     const DEFAULT_SETTINGS = {
+      language: "es",
       theme: "clasico",
       festivalMode: "auto",
       dynamicBg: false,
@@ -1211,6 +1453,15 @@
       presetEvents: DEFAULT_PRESETS,
       customEvents: []
     };
+
+    function getLangBundle() {
+      return TRANSLATIONS[settings.language] || TRANSLATIONS.es;
+    }
+
+    function getPresetDisplayTitle(ev) {
+      const bundle = getLangBundle();
+      return (bundle.presetTitles && bundle.presetTitles[ev.id]) || ev.title;
+    }
 
     function toDateKey(dateObj) {
       const y = dateObj.getFullYear();
@@ -1251,15 +1502,22 @@
     function loadSettings() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings)) || {};
-        const merged = {
+        const mergedPresets = Array.isArray(parsed.presetEvents) && parsed.presetEvents.length
+          ? parsed.presetEvents.map((p) => ({ ...p }))
+          : DEFAULT_PRESETS.map((p) => ({ ...p }));
+
+        DEFAULT_PRESETS.forEach((def) => {
+          if (!mergedPresets.some((p) => p.id === def.id)) {
+            mergedPresets.push({ ...def });
+          }
+        });
+
+        return {
           ...DEFAULT_SETTINGS,
           ...parsed,
-          presetEvents: Array.isArray(parsed.presetEvents) && parsed.presetEvents.length
-            ? parsed.presetEvents
-            : DEFAULT_PRESETS.map((p) => ({ ...p })),
+          presetEvents: mergedPresets,
           customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : []
         };
-        return merged;
       } catch {
         return { ...DEFAULT_SETTINGS, presetEvents: DEFAULT_PRESETS.map((p) => ({ ...p })), customEvents: [] };
       }
@@ -1513,7 +1771,41 @@
       return styled ? styled.style : "";
     }
 
+    function applyLanguageTexts() {
+      const b = getLangBundle();
+      document.documentElement.lang = settings.language || "es";
+      document.title = b.appTitle;
+      document.getElementById("appTitle").textContent = b.appTitle;
+      document.getElementById("openSettingsBtn").textContent = b.openSettings;
+      document.getElementById("todayBadge").textContent = b.todayBadge;
+      document.getElementById("prevDayBtn").textContent = b.prevDay;
+      document.getElementById("todayBtn").textContent = b.todayBtn;
+      document.getElementById("nextDayBtn").textContent = b.nextDay;
+      document.getElementById("currentMonthBtn").textContent = b.currentMonthBtn;
+      document.getElementById("taskInput").placeholder = b.taskPlaceholder;
+      document.getElementById("addTaskBtn").textContent = b.addBtn;
+      document.getElementById("taskSearchInput").placeholder = b.searchPlaceholder;
+      document.getElementById("resetFestivalOverrideBtn").textContent = b.resetOverride;
+
+      document.querySelectorAll(".wd-lbl").forEach((el, idx) => {
+        if (b.weekdays[idx]) el.textContent = b.weekdays[idx];
+      });
+
+      document.getElementById("settingsTitle").textContent = b.settingsTitle;
+      document.getElementById("closeSettingsBtn").textContent = b.closeSettings;
+      document.getElementById("tabBtnApariencia").textContent = b.tabApariencia;
+      document.getElementById("tabBtnFechas").textContent = b.tabFechas;
+      document.getElementById("tabBtnAudio").textContent = b.tabAudio;
+      document.getElementById("tabBtnExtras").textContent = b.tabExtras;
+      document.getElementById("tabBtnRespaldo").textContent = b.tabRespaldo;
+      document.getElementById("lblLanguage").textContent = b.lblLanguage;
+      document.getElementById("descLanguage").textContent = b.descLanguage;
+    }
+
     function applyVisualSettings(matchingEvents) {
+      applyLanguageTexts();
+      const b = getLangBundle();
+
       document.body.dataset.theme = settings.theme || "clasico";
       const festival = resolveActiveFestival(matchingEvents);
       if (festival) {
@@ -1534,12 +1826,7 @@
       const resetOverrideBtn = document.getElementById("resetFestivalOverrideBtn");
 
       if (festival) {
-        const names = {
-          navidad: "🎄 Modo navideño activo",
-          halloween: "🎃 Modo Halloween activo",
-          cumpleanos: "🎂 Modo celebración / cumpleaños activo"
-        };
-        bannerText.textContent = names[festival] || "✨ Diseño especial activo";
+        bannerText.textContent = b.festivals[festival] || "✨";
         banner.classList.add("active");
         resetOverrideBtn.style.display = settings.festivalMode !== "auto" ? "inline-block" : "none";
       } else {
@@ -1550,8 +1837,9 @@
       const quoteCard = document.getElementById("quoteCard");
       const quoteText = document.getElementById("quoteText");
       quoteCard.classList.toggle("hidden", !settings.showQuotes);
-      const idx = Math.abs(Number(settings.quoteIndex) || 0) % QUOTES.length;
-      quoteText.textContent = QUOTES[idx];
+      const quotesList = b.quotes || TRANSLATIONS.es.quotes;
+      const idx = Math.abs(Number(settings.quoteIndex) || 0) % quotesList.length;
+      quoteText.textContent = quotesList[idx];
     }
 
     function sortDayTasks(list) {
@@ -1563,13 +1851,30 @@
       });
     }
 
+    function populateYearSelect() {
+      const yearSel = document.getElementById("calendarYearSelect");
+      if (!yearSel) return;
+
+      const minYear = Math.min(2024, calendarYear - 5);
+      const maxYear = Math.max(2035, calendarYear + 5);
+      let optionsHtml = "";
+      for (let y = minYear; y <= maxYear; y++) {
+        optionsHtml += `<option value="${y}"${y === calendarYear ? " selected" : ""}>${y}</option>`;
+      }
+      yearSel.innerHTML = optionsHtml;
+      yearSel.value = String(calendarYear);
+    }
+
     function renderCalendar() {
       const monthTitleEl = document.getElementById("calendarMonthTitle");
       const gridEl = document.getElementById("calendarGrid");
       if (!monthTitleEl || !gridEl) return;
 
+      populateYearSelect();
+
+      const b = getLangBundle();
       const firstOfMonth = new Date(calendarYear, calendarMonth, 1);
-      monthTitleEl.textContent = new Intl.DateTimeFormat("es-ES", {
+      monthTitleEl.textContent = new Intl.DateTimeFormat(b.locale, {
         month: "long",
         year: "numeric"
       }).format(firstOfMonth);
@@ -1602,20 +1907,18 @@
 
         const topRow = document.createElement("div");
         topRow.className = "cal-day-top";
-        topRow.innerHTML = `<span>${cellDate.getDate()}</span>${isToday ? "<span style='font-size:0.68rem;'>Hoy</span>" : ""}`;
+        topRow.innerHTML = `<span>${cellDate.getDate()}</span>${isToday ? `<span style='font-size:0.68rem;'>${b.todayBadge}</span>` : ""}`;
 
         const dotsRow = document.createElement("div");
         dotsRow.className = "cal-dots";
         if (hasTasks) {
           const tDot = document.createElement("span");
           tDot.className = "cal-dot";
-          tDot.title = `${dayTasks.length} tarea(s)/nota(s)`;
           dotsRow.appendChild(tDot);
         }
         if (hasEvents) {
           const eDot = document.createElement("span");
           eDot.className = "cal-dot event-dot";
-          eDot.title = "Fecha señalada";
           dotsRow.appendChild(eDot);
         }
 
@@ -1635,6 +1938,7 @@
     }
 
     function renderDay() {
+      const b = getLangBundle();
       const dateObj = parseDateKey(currentDateKey);
       const todayKey = toDateKey(new Date());
       const matchingEvents = getMatchingRecurringEvents(currentDateKey);
@@ -1642,7 +1946,7 @@
       applyVisualSettings(matchingEvents);
       renderCalendar();
 
-      const formatter = new Intl.DateTimeFormat("es-ES", {
+      const formatter = new Intl.DateTimeFormat(b.locale, {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -1650,7 +1954,7 @@
       });
 
       document.getElementById("greetingLine").textContent =
-        currentDateKey === todayKey ? "Hoy es un buen día para organizar" : "Consultando fecha seleccionada";
+        currentDateKey === todayKey ? b.greetingToday : b.greetingOther;
       document.getElementById("currentDateLabel").textContent = formatter.format(dateObj);
       document.getElementById("todayBadge").style.display = currentDateKey === todayKey ? "inline-block" : "none";
       document.getElementById("datePicker").value = currentDateKey;
@@ -1660,7 +1964,7 @@
       matchingEvents.forEach((ev) => {
         const row = document.createElement("div");
         row.className = "recurring-item";
-        row.textContent = `${ev.title} (${ev.mmdd} · cada año)`;
+        row.textContent = `${getPresetDisplayTitle(ev)} (${ev.mmdd} · ${b.recurringSuffix})`;
         recurringBox.appendChild(row);
       });
 
@@ -1669,7 +1973,7 @@
       const carryBtn = document.getElementById("carryPendingBtn");
       if (currentDateKey === todayKey && yesterdayPending.length > 0) {
         carryBtn.style.display = "inline-block";
-        carryBtn.textContent = `Traer pendientes de ayer (${yesterdayPending.length})`;
+        carryBtn.textContent = b.carryPending(yesterdayPending.length);
       } else {
         carryBtn.style.display = "none";
       }
@@ -1689,9 +1993,7 @@
         });
 
       if (visibleEntries.length === 0) {
-        emptyEl.textContent = searchQuery
-          ? "No hay resultados para esa búsqueda en este día."
-          : "No hay tareas ni notas apuntadas para este día.";
+        emptyEl.textContent = searchQuery ? b.emptySearch : b.emptyDay;
         emptyEl.style.display = "block";
       } else {
         emptyEl.style.display = "none";
@@ -1736,7 +2038,7 @@
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "danger";
-          delBtn.textContent = "Borrar";
+          delBtn.textContent = b.deleteBtn;
           delBtn.addEventListener("click", () => {
             dayTasks.splice(index, 1);
             if (dayTasks.length === 0) {
@@ -1755,6 +2057,8 @@
     }
 
     function syncSettingsUI() {
+      const b = getLangBundle();
+      document.getElementById("languageSelect").value = settings.language || "es";
       document.getElementById("themeSelect").value = settings.theme;
       document.getElementById("festivalModeSelect").value = settings.festivalMode;
       document.getElementById("dynamicBgToggle").checked = Boolean(settings.dynamicBg);
@@ -1773,7 +2077,7 @@
       settings.presetEvents.forEach((ev, idx) => {
         const div = document.createElement("div");
         div.className = "event-row";
-        div.innerHTML = `<span><strong>${ev.title}</strong> · ${ev.mmdd}</span>`;
+        div.innerHTML = `<span><strong>${getPresetDisplayTitle(ev)}</strong> · ${ev.mmdd}</span>`;
         const toggle = document.createElement("input");
         toggle.type = "checkbox";
         toggle.checked = Boolean(ev.enabled);
@@ -1796,7 +2100,7 @@
         const del = document.createElement("button");
         del.type = "button";
         del.className = "danger";
-        del.textContent = "Quitar";
+        del.textContent = b.removeBtn;
         del.addEventListener("click", () => {
           settings.customEvents.splice(idx, 1);
           saveSettings();
@@ -1827,6 +2131,12 @@
       renderCalendar();
     }
 
+    function shiftYear(offsetYears) {
+      calendarYear += offsetYears;
+      playUiTone(480, 0.05);
+      renderCalendar();
+    }
+
     // Eventos de navegación y calendario
     document.getElementById("prevDayBtn").addEventListener("click", () => shiftDay(-1));
     document.getElementById("nextDayBtn").addEventListener("click", () => shiftDay(1));
@@ -1837,6 +2147,22 @@
       calendarMonth = now.getMonth();
       playUiTone(540, 0.06);
       renderDay();
+    });
+
+    document.getElementById("prevYearBtn").addEventListener("click", () => shiftYear(-1));
+    document.getElementById("nextYearBtn").addEventListener("click", () => shiftYear(1));
+    document.getElementById("calendarYearSelect").addEventListener("change", (e) => {
+      const y = Number(e.target.value);
+      if (!Number.isNaN(y)) {
+        calendarYear = y;
+        playUiTone(500, 0.05);
+        renderCalendar();
+      }
+    });
+    document.getElementById("jump2028Btn").addEventListener("click", () => {
+      calendarYear = 2028;
+      playUiTone(540, 0.05);
+      renderCalendar();
     });
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
@@ -1861,6 +2187,7 @@
 
     document.getElementById("taskForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const b = getLangBundle();
       const input = document.getElementById("taskInput");
       const timeInput = document.getElementById("taskTime");
       const tagSel = document.getElementById("taskTag");
@@ -1886,7 +2213,7 @@
       tagSel.value = "";
       playUiTone(600, 0.09);
       sendAppNotification(
-        "Nueva tarea en Agenda diaria",
+        b.notifTitleNewTask,
         timeVal ? `${text} (🕒 ${timeVal})` : text
       );
       renderDay();
@@ -1919,7 +2246,9 @@
     });
 
     document.getElementById("nextQuoteBtn").addEventListener("click", () => {
-      settings.quoteIndex = ((Number(settings.quoteIndex) || 0) + 1) % QUOTES.length;
+      const b = getLangBundle();
+      const quotesList = b.quotes || TRANSLATIONS.es.quotes;
+      settings.quoteIndex = ((Number(settings.quoteIndex) || 0) + 1) % quotesList.length;
       saveSettings();
       renderDay();
     });
@@ -1954,6 +2283,13 @@
     });
 
     // Controles de Ajustes
+    document.getElementById("languageSelect").addEventListener("change", (e) => {
+      settings.language = e.target.value;
+      saveSettings();
+      syncSettingsUI();
+      renderDay();
+    });
+
     document.getElementById("themeSelect").addEventListener("change", (e) => {
       settings.theme = e.target.value;
       saveSettings();
@@ -2048,7 +2384,8 @@
         const ok = await enableNotificationsFlow();
         e.target.checked = ok;
         if (ok) {
-          sendAppNotification("Notificaciones activadas", "Recibirás avisos de tu Agenda diaria.");
+          const b = getLangBundle();
+          sendAppNotification(b.notifEnabledTitle, b.notifEnabledBody);
         }
       } else {
         settings.notificationsEnabled = false;
@@ -2060,7 +2397,8 @@
     document.getElementById("testNotificationBtn").addEventListener("click", async () => {
       const ok = await enableNotificationsFlow();
       if (ok) {
-        sendAppNotification("Prueba de notificación", "Las notificaciones funcionan en tu Agenda diaria.");
+        const b = getLangBundle();
+        sendAppNotification(b.notifTestTitle, b.notifTestBody);
       }
     });
 
@@ -2146,7 +2484,6 @@
         wallpapers = await getAllFromStore(BG_STORE_NAME);
         wallpapers.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-        // Limpiar URLs de miniaturas antiguas
         thumbUrls.forEach((url) => URL.revokeObjectURL(url));
         thumbUrls.clear();
 
