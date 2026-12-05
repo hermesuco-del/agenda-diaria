@@ -285,7 +285,7 @@
       border-color: #f3c6c2;
     }
 
-    input[type="text"], input[type="date"], select {
+    input[type="text"], input[type="date"], input[type="time"], select {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -338,6 +338,21 @@
       flex: 1 1 220px;
     }
 
+    .task-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .task-toolbar input[type="text"] {
+      flex: 1 1 200px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+    }
+
     .task-list {
       list-style: none;
       margin: 0;
@@ -366,6 +381,7 @@
     .task-left {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       flex: 1;
     }
@@ -543,6 +559,7 @@
 
     <form class="task-form" id="taskForm">
       <input type="text" id="taskInput" placeholder="Añadir nota o tarea para este día..." required />
+      <input type="time" id="taskTime" aria-label="Hora opcional" title="Hora opcional" />
       <select id="taskTag" aria-label="Etiqueta">
         <option value="">Sin etiqueta</option>
         <option value="Importante">⭐ Importante</option>
@@ -555,6 +572,10 @@
 
     <main class="card">
       <div class="recurring-box" id="recurringBox"></div>
+      <div class="task-toolbar">
+        <input type="text" id="taskSearchInput" placeholder="Buscar en este día..." aria-label="Buscar en este día" />
+        <button type="button" id="carryPendingBtn" style="display:none;">Traer pendientes de ayer</button>
+      </div>
       <ul class="task-list" id="taskList"></ul>
       <p class="empty-state" id="emptyState" style="display:none;">No hay tareas ni notas apuntadas para este día.</p>
     </main>
@@ -773,6 +794,12 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getYesterdayKey(dateKey) {
+      const d = parseDateKey(dateKey);
+      d.setDate(d.getDate() - 1);
+      return toDateKey(d);
+    }
+
     function toMMDD(dateObj) {
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
@@ -961,6 +988,15 @@
       quoteText.textContent = QUOTES[idx];
     }
 
+    function sortDayTasks(list) {
+      list.sort((a, b) => {
+        if (a.time && b.time) return a.time.localeCompare(b.time);
+        if (a.time) return -1;
+        if (b.time) return 1;
+        return 0;
+      });
+    }
+
     function renderDay() {
       const dateObj = parseDateKey(currentDateKey);
       const todayKey = toDateKey(new Date());
@@ -990,16 +1026,38 @@
         recurringBox.appendChild(row);
       });
 
+      const yesterdayKey = getYesterdayKey(currentDateKey);
+      const yesterdayPending = (tasksByDate[yesterdayKey] || []).filter((t) => !t.done);
+      const carryBtn = document.getElementById("carryPendingBtn");
+      if (currentDateKey === todayKey && yesterdayPending.length > 0) {
+        carryBtn.style.display = "inline-block";
+        carryBtn.textContent = `Traer pendientes de ayer (${yesterdayPending.length})`;
+      } else {
+        carryBtn.style.display = "none";
+      }
+
+      const searchQuery = (document.getElementById("taskSearchInput").value || "").trim().toLowerCase();
       const dayTasks = tasksByDate[currentDateKey] || [];
       const listEl = document.getElementById("taskList");
       const emptyEl = document.getElementById("emptyState");
       listEl.innerHTML = "";
 
-      if (dayTasks.length === 0) {
+      const visibleEntries = dayTasks
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => {
+          if (!searchQuery) return true;
+          const hay = `${item.text} ${item.tag || ""} ${item.time || ""}`.toLowerCase();
+          return hay.includes(searchQuery);
+        });
+
+      if (visibleEntries.length === 0) {
+        emptyEl.textContent = searchQuery
+          ? "No hay resultados para esa búsqueda en este día."
+          : "No hay tareas ni notas apuntadas para este día.";
         emptyEl.style.display = "block";
       } else {
         emptyEl.style.display = "none";
-        dayTasks.forEach((item, index) => {
+        visibleEntries.forEach(({ item, index }) => {
           const li = document.createElement("li");
           li.className = `task-item${item.tag === "Importante" ? " important" : ""}`;
 
@@ -1022,6 +1080,13 @@
 
           left.appendChild(checkbox);
           left.appendChild(span);
+
+          if (item.time) {
+            const timePill = document.createElement("span");
+            timePill.className = "tag-pill";
+            timePill.textContent = `🕒 ${item.time}`;
+            left.appendChild(timePill);
+          }
 
           if (item.tag) {
             const pill = document.createElement("span");
@@ -1131,6 +1196,7 @@
     document.getElementById("taskForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("taskInput");
+      const timeInput = document.getElementById("taskTime");
       const tagSel = document.getElementById("taskTag");
       const text = input.value.trim();
       if (!text) return;
@@ -1140,13 +1206,42 @@
       }
       tasksByDate[currentDateKey].push({
         text,
+        time: timeInput.value || "",
         tag: tagSel.value,
         done: false
       });
+      sortDayTasks(tasksByDate[currentDateKey]);
       saveTasks(tasksByDate);
       input.value = "";
+      timeInput.value = "";
       tagSel.value = "";
       playUiTone(600, 0.09);
+      renderDay();
+    });
+
+    document.getElementById("taskSearchInput").addEventListener("input", () => {
+      renderDay();
+    });
+
+    document.getElementById("carryPendingBtn").addEventListener("click", () => {
+      const yesterdayKey = getYesterdayKey(currentDateKey);
+      const pending = (tasksByDate[yesterdayKey] || []).filter((t) => !t.done);
+      if (pending.length === 0) return;
+
+      if (!tasksByDate[currentDateKey]) {
+        tasksByDate[currentDateKey] = [];
+      }
+      pending.forEach((t) => {
+        tasksByDate[currentDateKey].push({
+          text: t.text,
+          time: t.time || "",
+          tag: t.tag || "",
+          done: false
+        });
+      });
+      sortDayTasks(tasksByDate[currentDateKey]);
+      saveTasks(tasksByDate);
+      playUiTone(620, 0.09);
       renderDay();
     });
 
