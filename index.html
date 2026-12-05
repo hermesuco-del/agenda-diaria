@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agenda diaria</title>
-<meta name="theme-color" content="#2f5d50" />
-<link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2f5d50" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #f6f5f2;
@@ -19,6 +19,7 @@
       --today: #d97724;
       --radius: 14px;
       --font-scale: 1;
+      --custom-bg-image: none;
     }
 
     /* Temas generales */
@@ -113,6 +114,40 @@
       line-height: 1.45;
       min-height: 100vh;
       transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* Capa de fondo de pantalla personalizado */
+    .custom-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+      background-image: var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .custom-wallpaper-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg) 72%, transparent);
+    }
+
+    @supports not (background: color-mix(in srgb, red 50%, transparent)) {
+      .custom-wallpaper-layer::after {
+        background: rgba(246, 245, 242, 0.72);
+      }
+      body[data-theme="oscuro-suave"] .custom-wallpaper-layer::after,
+      body[data-festival="halloween"] .custom-wallpaper-layer::after {
+        background: rgba(23, 26, 25, 0.75);
+      }
+    }
+
+    body.has-custom-bg .custom-wallpaper-layer {
+      display: block;
     }
 
     body.dynamic-bg {
@@ -518,9 +553,169 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    /* Fondo de pantalla personalizado */
+    .custom-bg-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-bg-box h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .custom-bg-box small {
+      color: var(--muted);
+    }
+
+    .bg-upload-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-upload-bg,
+    .btn-remove-bg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-upload-bg {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-remove-bg {
+      background: transparent;
+      color: #b42318;
+      border-color: #f3c6c2;
+    }
+
+    .bg-name-label {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Música personalizada */
+    .custom-music-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-music-box h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .custom-music-box small {
+      color: var(--muted);
+    }
+
+    .music-upload-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-upload-audio,
+    .btn-remove-audio,
+    .btn-play-custom {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-upload-audio {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-remove-audio {
+      background: transparent;
+      color: #b42318;
+      border-color: #f3c6c2;
+    }
+
+    .btn-play-custom {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-upload-audio:hover,
+    .btn-remove-audio:hover,
+    .btn-play-custom:hover,
+    .btn-upload-bg:hover,
+    .btn-remove-bg:hover {
+      opacity: 0.92;
+    }
+
+    .track-name-label {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .custom-player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .volume-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    #customAudioVolume {
+      width: 100px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <div class="custom-wallpaper-layer" id="customWallpaperLayer" aria-hidden="true"></div>
   <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
 
   <div class="app">
@@ -641,6 +836,23 @@
           </div>
           <input type="checkbox" id="ambientDotsToggle" />
         </div>
+
+        <div class="custom-bg-box" id="customWallpaperSection">
+          <h4>🖼️ Fondo de pantalla personalizado</h4>
+          <small>Sube una imagen (JPG, PNG, WEBP...) guardada en tu navegador</small>
+
+          <div class="bg-upload-controls">
+            <label for="customBgInput" class="btn-upload-bg">
+              🖼️ Elegir imagen
+            </label>
+            <input type="file" id="customBgInput" accept="image/*" hidden />
+            <button type="button" id="btnRemoveBg" class="btn-remove-bg" style="display: none;">
+              🗑️ Quitar fondo
+            </button>
+          </div>
+
+          <p id="customBgName" class="bg-name-label">Ninguna imagen seleccionada</p>
+        </div>
       </section>
 
       <!-- 2. FECHAS ANUALES Y CELEBRACIONES -->
@@ -708,6 +920,32 @@
             <small>Pequeño aviso sonoro al completar o añadir tareas</small>
           </div>
           <input type="checkbox" id="uiSoundsToggle" />
+        </div>
+
+        <div class="custom-music-box" id="customMusicSection">
+          <h4>🎵 Tu música personalizada</h4>
+          <small>Sube un archivo de audio (MP3, WAV, OGG...) guardado en tu navegador</small>
+
+          <div class="music-upload-controls">
+            <label for="customAudioInput" class="btn-upload-audio">
+              📂 Elegir canción
+            </label>
+            <input type="file" id="customAudioInput" accept="audio/*" hidden />
+            <button type="button" id="btnRemoveAudio" class="btn-remove-audio" style="display: none;">
+              🗑️ Quitar
+            </button>
+          </div>
+
+          <p id="customTrackName" class="track-name-label">Ningún archivo cargado</p>
+
+          <div class="custom-player-bar" id="customPlayerControls" style="display: none;">
+            <button type="button" id="btnPlayPauseCustom" class="btn-play-custom">▶️ Reproducir</button>
+            <label class="volume-label">
+              🔊 <input type="range" id="customAudioVolume" min="0" max="1" step="0.05" value="0.5" />
+            </label>
+          </div>
+
+          <audio id="customAudioPlayer" loop></audio>
         </div>
       </section>
 
@@ -848,6 +1086,28 @@
     let settings = loadSettings();
     let currentDateKey = toDateKey(new Date());
 
+    // Base de datos compartida en IndexedDB para audio e imagen de fondo
+    const MEDIA_DB_NAME = "AgendaDiariaMediaDB";
+    const AUDIO_STORE_NAME = "customAudioStore";
+    const BG_STORE_NAME = "customWallpaperStore";
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(MEDIA_DB_NAME, 2);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME);
+          }
+          if (!db.objectStoreNames.contains(BG_STORE_NAME)) {
+            db.createObjectStore(BG_STORE_NAME);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
     // Audio suave con Web Audio API (sin dependencias externas)
     let audioCtx = null;
     let musicTimer = null;
@@ -883,6 +1143,15 @@
     function startMusicLoop() {
       stopMusicLoop();
       if (!settings.musicEnabled) return;
+
+      // Pausar pista personalizada si se inicia la música generada
+      const customPlayer = document.getElementById("customAudioPlayer");
+      const customPlayBtn = document.getElementById("btnPlayPauseCustom");
+      if (customPlayer && !customPlayer.paused) {
+        customPlayer.pause();
+        if (customPlayBtn) customPlayBtn.textContent = "▶️ Reproducir";
+      }
+
       const ctx = ensureAudioContext();
       if (!ctx) return;
 
@@ -1405,14 +1674,229 @@
       reader.readAsText(file);
     });
 
+    // Fondo de pantalla personalizado con persistencia en IndexedDB
+    (function initCustomWallpaper() {
+      const bgInput = document.getElementById("customBgInput");
+      const btnRemoveBg = document.getElementById("btnRemoveBg");
+      const bgNameEl = document.getElementById("customBgName");
+      const BG_KEY = "userWallpaper";
+      let currentBgUrl = null;
+
+      async function saveWallpaperToDB(file) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(BG_STORE_NAME, "readwrite");
+          tx.objectStore(BG_STORE_NAME).put({ blob: file, name: file.name }, BG_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadWallpaperFromDB() {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(BG_STORE_NAME, "readonly");
+          const req = tx.objectStore(BG_STORE_NAME).get(BG_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteWallpaperFromDB() {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(BG_STORE_NAME, "readwrite");
+          tx.objectStore(BG_STORE_NAME).delete(BG_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function applyWallpaper(blob, name) {
+        if (currentBgUrl) {
+          URL.revokeObjectURL(currentBgUrl);
+        }
+        currentBgUrl = URL.createObjectURL(blob);
+        document.documentElement.style.setProperty("--custom-bg-image", `url("${currentBgUrl}")`);
+        document.body.classList.add("has-custom-bg");
+        bgNameEl.textContent = `🖼️ ${name}`;
+        btnRemoveBg.style.display = "inline-block";
+      }
+
+      function clearWallpaperUI() {
+        if (currentBgUrl) {
+          URL.revokeObjectURL(currentBgUrl);
+          currentBgUrl = null;
+        }
+        document.documentElement.style.setProperty("--custom-bg-image", "none");
+        document.body.classList.remove("has-custom-bg");
+        bgNameEl.textContent = "Ninguna imagen seleccionada";
+        btnRemoveBg.style.display = "none";
+      }
+
+      loadWallpaperFromDB().then((saved) => {
+        if (saved && saved.blob) {
+          applyWallpaper(saved.blob, saved.name);
+        }
+      }).catch((err) => console.warn("No se pudo cargar el fondo guardado:", err));
+
+      bgInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        try {
+          await saveWallpaperToDB(file);
+          applyWallpaper(file, file.name);
+        } catch (err) {
+          alert("No se pudo guardar la imagen de fondo en el navegador.");
+          console.error(err);
+        }
+        bgInput.value = "";
+      });
+
+      btnRemoveBg.addEventListener("click", async () => {
+        await deleteWallpaperFromDB();
+        clearWallpaperUI();
+      });
+    })();
+
+    // Música personalizada con persistencia en IndexedDB
+    (function initCustomMusic() {
+      const fileInput = document.getElementById("customAudioInput");
+      const audioPlayer = document.getElementById("customAudioPlayer");
+      const trackNameEl = document.getElementById("customTrackName");
+      const playerControls = document.getElementById("customPlayerControls");
+      const btnPlayPause = document.getElementById("btnPlayPauseCustom");
+      const btnRemove = document.getElementById("btnRemoveAudio");
+      const volumeSlider = document.getElementById("customAudioVolume");
+      const musicToggleEl = document.getElementById("musicToggle");
+      const AUDIO_KEY = "userTrack";
+      let currentObjectUrl = null;
+
+      async function saveTrackToDB(file) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+          tx.objectStore(AUDIO_STORE_NAME).put({ blob: file, name: file.name }, AUDIO_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadTrackFromDB() {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readonly");
+          const req = tx.objectStore(AUDIO_STORE_NAME).get(AUDIO_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteTrackFromDB() {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+          tx.objectStore(AUDIO_STORE_NAME).delete(AUDIO_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function pauseDefaultMusicIfPlaying() {
+        if (settings.musicEnabled) {
+          settings.musicEnabled = false;
+          saveSettings();
+          stopMusicLoop();
+          if (musicToggleEl) musicToggleEl.checked = false;
+        }
+      }
+
+      function applyTrackToPlayer(blob, name, autoPlay = false) {
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+        }
+        currentObjectUrl = URL.createObjectURL(blob);
+        audioPlayer.src = currentObjectUrl;
+        audioPlayer.volume = parseFloat(volumeSlider.value);
+
+        trackNameEl.textContent = `🎶 ${name}`;
+        playerControls.style.display = "flex";
+        btnRemove.style.display = "inline-block";
+
+        if (autoPlay) {
+          pauseDefaultMusicIfPlaying();
+          audioPlayer.play().then(() => {
+            btnPlayPause.textContent = "⏸️ Pausar";
+          }).catch(() => {
+            btnPlayPause.textContent = "▶️ Reproducir";
+          });
+        } else {
+          btnPlayPause.textContent = "▶️ Reproducir";
+        }
+      }
+
+      loadTrackFromDB().then((saved) => {
+        if (saved && saved.blob) {
+          applyTrackToPlayer(saved.blob, saved.name, false);
+        }
+      }).catch((err) => console.warn("No se pudo leer el audio guardado:", err));
+
+      fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        try {
+          await saveTrackToDB(file);
+          applyTrackToPlayer(file, file.name, true);
+        } catch (err) {
+          alert("No se pudo guardar el archivo de audio en el navegador.");
+          console.error(err);
+        }
+        fileInput.value = "";
+      });
+
+      btnPlayPause.addEventListener("click", () => {
+        if (!audioPlayer.src) return;
+        if (audioPlayer.paused) {
+          pauseDefaultMusicIfPlaying();
+          audioPlayer.play();
+          btnPlayPause.textContent = "⏸️ Pausar";
+        } else {
+          audioPlayer.pause();
+          btnPlayPause.textContent = "▶️ Reproducir";
+        }
+      });
+
+      volumeSlider.addEventListener("input", (e) => {
+        audioPlayer.volume = parseFloat(e.target.value);
+      });
+
+      btnRemove.addEventListener("click", async () => {
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        await deleteTrackFromDB();
+
+        trackNameEl.textContent = "Ningún archivo cargado";
+        playerControls.style.display = "none";
+        btnRemove.style.display = "none";
+        btnPlayPause.textContent = "▶️ Reproducir";
+      });
+    })();
+
     // Inicio
     buildAmbientDots();
     renderDay();
-  if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
