@@ -20,6 +20,7 @@
       --radius: 14px;
       --font-scale: 1;
       --custom-bg-image: none;
+      --wallpaper-overlay: 0.72;
     }
 
     /* Temas generales */
@@ -133,16 +134,16 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: color-mix(in srgb, var(--bg) 72%, transparent);
+      background: color-mix(in srgb, var(--bg) calc(var(--wallpaper-overlay) * 100%), transparent);
     }
 
     @supports not (background: color-mix(in srgb, red 50%, transparent)) {
       .custom-wallpaper-layer::after {
-        background: rgba(246, 245, 242, 0.72);
+        background: rgba(246, 245, 242, var(--wallpaper-overlay));
       }
       body[data-theme="oscuro-suave"] .custom-wallpaper-layer::after,
       body[data-festival="halloween"] .custom-wallpaper-layer::after {
-        background: rgba(23, 26, 25, 0.75);
+        background: rgba(23, 26, 25, var(--wallpaper-overlay));
       }
     }
 
@@ -190,7 +191,7 @@
     .app {
       position: relative;
       z-index: 1;
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -258,7 +259,7 @@
       display: none;
     }
 
-    .nav-bar, .task-form, .card {
+    .nav-bar, .task-form, .card, .calendar-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -278,6 +279,141 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+    }
+
+    /* Calendario mensual visible al entrar */
+    .calendar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calendar-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .calendar-month-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day-btn {
+      min-height: 52px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .cal-day-btn.other-month {
+      opacity: 0.45;
+      background: transparent;
+    }
+
+    .cal-day-btn.is-today {
+      border-color: var(--today);
+      box-shadow: inset 0 0 0 1px var(--today);
+    }
+
+    .cal-day-btn.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .cal-day-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-weight: 700;
+    }
+
+    .cal-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 8px;
+    }
+
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .cal-dot.event-dot {
+      background: var(--today);
+    }
+
+    .cal-day-btn.is-selected .cal-dot {
+      background: #ffffff;
+    }
+
+    @media (min-width: 780px) {
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .workspace-right {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 779px) {
+      .workspace-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .workspace-right {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .cal-day-btn {
+        min-height: 44px;
+        padding: 5px;
+        font-size: 0.82rem;
+      }
     }
 
     button, input, select {
@@ -370,7 +506,7 @@
     }
 
     .task-form input[type="text"] {
-      flex: 1 1 220px;
+      flex: 1 1 200px;
     }
 
     .task-toolbar {
@@ -460,7 +596,7 @@
 
     .modal {
       width: 100%;
-      max-width: 660px;
+      max-width: 680px;
       max-height: 88vh;
       overflow-y: auto;
       background: var(--surface);
@@ -554,35 +690,34 @@
       gap: 8px;
     }
 
-    /* Fondo de pantalla personalizado */
-    .custom-bg-box {
+    /* Galería de fondos de pantalla personalizados */
+    .custom-bg-box, .custom-music-box {
       padding: 12px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .custom-bg-box h4 {
+    .custom-bg-box h4, .custom-music-box h4 {
       margin: 0;
       font-size: 0.98rem;
     }
 
-    .custom-bg-box small {
+    .custom-bg-box small, .custom-music-box small {
       color: var(--muted);
     }
 
-    .bg-upload-controls {
+    .upload-controls-row {
       display: flex;
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
 
-    .btn-upload-bg,
-    .btn-remove-bg {
+    .btn-upload-media, .btn-remove-media, .btn-play-custom {
       padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -592,7 +727,7 @@
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn-upload-bg {
+    .btn-upload-media {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
@@ -601,70 +736,7 @@
       gap: 6px;
     }
 
-    .btn-remove-bg {
-      background: transparent;
-      color: #b42318;
-      border-color: #f3c6c2;
-    }
-
-    .bg-name-label {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Música personalizada */
-    .custom-music-box {
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .custom-music-box h4 {
-      margin: 0;
-      font-size: 0.98rem;
-    }
-
-    .custom-music-box small {
-      color: var(--muted);
-    }
-
-    .music-upload-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .btn-upload-audio,
-    .btn-remove-audio,
-    .btn-play-custom {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn-upload-audio {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-remove-audio {
+    .btn-remove-media {
       background: transparent;
       color: #b42318;
       border-color: #f3c6c2;
@@ -675,18 +747,86 @@
       color: var(--text);
     }
 
-    .btn-upload-audio:hover,
-    .btn-remove-audio:hover,
-    .btn-play-custom:hover,
-    .btn-upload-bg:hover,
-    .btn-remove-bg:hover {
+    .btn-upload-media:hover, .btn-remove-media:hover, .btn-play-custom:hover {
       opacity: 0.92;
     }
 
-    .track-name-label {
-      margin: 0;
-      font-size: 0.88rem;
+    .wallpaper-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .wallpaper-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wallpaper-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .wallpaper-thumb {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 7px;
+      cursor: pointer;
+      background: var(--surface-soft);
+    }
+
+    .wallpaper-title {
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       color: var(--muted);
+    }
+
+    .wallpaper-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: space-between;
+    }
+
+    .wallpaper-actions button {
+      padding: 4px 7px;
+      font-size: 0.75rem;
+    }
+
+    .audio-library-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .audio-track-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .audio-track-row.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .audio-track-name {
+      flex: 1 1 160px;
+      font-size: 0.88rem;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -709,7 +849,7 @@
     }
 
     #customAudioVolume {
-      width: 100px;
+      width: 110px;
       cursor: pointer;
     }
   </style>
@@ -752,28 +892,53 @@
       </div>
     </nav>
 
-    <form class="task-form" id="taskForm">
-      <input type="text" id="taskInput" placeholder="Añadir nota o tarea para este día..." required />
-      <input type="time" id="taskTime" aria-label="Hora opcional" title="Hora opcional" />
-      <select id="taskTag" aria-label="Etiqueta">
-        <option value="">Sin etiqueta</option>
-        <option value="Importante">⭐ Importante</option>
-        <option value="Cita">🩺 Cita</option>
-        <option value="Recado">🛒 Recado</option>
-        <option value="Casa">🏠 Casa</option>
-      </select>
-      <button type="submit" class="primary">Añadir</button>
-    </form>
+    <div class="workspace-grid">
+      <aside class="calendar-card" aria-label="Calendario mensual">
+        <div class="calendar-header">
+          <h2 class="calendar-month-title" id="calendarMonthTitle">Mes</h2>
+          <div class="nav-group">
+            <button type="button" id="prevMonthBtn" title="Mes anterior">‹</button>
+            <button type="button" id="currentMonthBtn">Este mes</button>
+            <button type="button" id="nextMonthBtn" title="Mes siguiente">›</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays">
+          <span>L</span>
+          <span>M</span>
+          <span>X</span>
+          <span>J</span>
+          <span>V</span>
+          <span>S</span>
+          <span>D</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </aside>
 
-    <main class="card">
-      <div class="recurring-box" id="recurringBox"></div>
-      <div class="task-toolbar">
-        <input type="text" id="taskSearchInput" placeholder="Buscar en este día..." aria-label="Buscar en este día" />
-        <button type="button" id="carryPendingBtn" style="display:none;">Traer pendientes de ayer</button>
+      <div class="workspace-right">
+        <form class="task-form" id="taskForm">
+          <input type="text" id="taskInput" placeholder="Añadir nota o tarea para este día..." required />
+          <input type="time" id="taskTime" aria-label="Hora opcional" title="Hora opcional" />
+          <select id="taskTag" aria-label="Etiqueta">
+            <option value="">Sin etiqueta</option>
+            <option value="Importante">⭐ Importante</option>
+            <option value="Cita">🩺 Cita</option>
+            <option value="Recado">🛒 Recado</option>
+            <option value="Casa">🏠 Casa</option>
+          </select>
+          <button type="submit" class="primary">Añadir</button>
+        </form>
+
+        <main class="card">
+          <div class="recurring-box" id="recurringBox"></div>
+          <div class="task-toolbar">
+            <input type="text" id="taskSearchInput" placeholder="Buscar en este día..." aria-label="Buscar en este día" />
+            <button type="button" id="carryPendingBtn" style="display:none;">Traer pendientes de ayer</button>
+          </div>
+          <ul class="task-list" id="taskList"></ul>
+          <p class="empty-state" id="emptyState" style="display:none;">No hay tareas ni notas apuntadas para este día.</p>
+        </main>
       </div>
-      <ul class="task-list" id="taskList"></ul>
-      <p class="empty-state" id="emptyState" style="display:none;">No hay tareas ni notas apuntadas para este día.</p>
-    </main>
+    </div>
   </div>
 
   <!-- MODAL DE AJUSTES -->
@@ -838,20 +1003,29 @@
         </div>
 
         <div class="custom-bg-box" id="customWallpaperSection">
-          <h4>🖼️ Fondo de pantalla personalizado</h4>
-          <small>Sube una imagen (JPG, PNG, WEBP...) guardada en tu navegador</small>
+          <h4>🖼️ Galería de fondos de pantalla</h4>
+          <small>Sube varias imágenes (JPG, PNG, WEBP...) y escoge la que quieras usar</small>
 
-          <div class="bg-upload-controls">
-            <label for="customBgInput" class="btn-upload-bg">
-              🖼️ Elegir imagen
+          <div class="upload-controls-row">
+            <label for="customBgInput" class="btn-upload-media">
+              ➕ Añadir imagen
             </label>
-            <input type="file" id="customBgInput" accept="image/*" hidden />
-            <button type="button" id="btnRemoveBg" class="btn-remove-bg" style="display: none;">
-              🗑️ Quitar fondo
+            <input type="file" id="customBgInput" accept="image/*" multiple hidden />
+            <button type="button" id="btnClearActiveBg" class="btn-remove-media" style="display: none;">
+              🚫 Quitar fondo activo
             </button>
           </div>
 
-          <p id="customBgName" class="bg-name-label">Ninguna imagen seleccionada</p>
+          <div class="setting-row" style="margin: 0;">
+            <div>
+              <label class="title" for="wallpaperOverlayRange">Suavidad del fondo</label>
+              <small>Ajusta cuánto se aclara/oscurece la imagen para leer mejor</small>
+            </div>
+            <input type="range" id="wallpaperOverlayRange" min="20" max="90" step="5" value="72" />
+          </div>
+
+          <p id="customBgStatus" class="wallpaper-title">Sin fondo activo</p>
+          <div class="wallpaper-gallery" id="wallpaperGallery"></div>
         </div>
       </section>
 
@@ -923,20 +1097,17 @@
         </div>
 
         <div class="custom-music-box" id="customMusicSection">
-          <h4>🎵 Tu música personalizada</h4>
-          <small>Sube un archivo de audio (MP3, WAV, OGG...) guardado en tu navegador</small>
+          <h4>🎧 Tus audios de concentración</h4>
+          <small>Sube varios audios (MP3, WAV, OGG...) y escoge cuál reproducir</small>
 
-          <div class="music-upload-controls">
-            <label for="customAudioInput" class="btn-upload-audio">
-              📂 Elegir canción
+          <div class="upload-controls-row">
+            <label for="customAudioInput" class="btn-upload-media">
+              ➕ Añadir audio
             </label>
-            <input type="file" id="customAudioInput" accept="audio/*" hidden />
-            <button type="button" id="btnRemoveAudio" class="btn-remove-audio" style="display: none;">
-              🗑️ Quitar
-            </button>
+            <input type="file" id="customAudioInput" accept="audio/*" multiple hidden />
           </div>
 
-          <p id="customTrackName" class="track-name-label">Ningún archivo cargado</p>
+          <p id="customTrackName" class="audio-track-name">Ningún audio seleccionado</p>
 
           <div class="custom-player-bar" id="customPlayerControls" style="display: none;">
             <button type="button" id="btnPlayPauseCustom" class="btn-play-custom">▶️ Reproducir</button>
@@ -945,6 +1116,7 @@
             </label>
           </div>
 
+          <div class="audio-library-list" id="audioLibraryList"></div>
           <audio id="customAudioPlayer" loop></audio>
         </div>
       </section>
@@ -965,6 +1137,17 @@
             <small>Mensaje breve arriba de la agenda</small>
           </div>
           <input type="checkbox" id="quotesToggle" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label class="title" for="notificationsToggle">Notificaciones del navegador</label>
+            <small id="notificationStatusText">Pide permiso y muestra avisos cuando la app está abierta</small>
+          </div>
+          <div class="nav-group">
+            <input type="checkbox" id="notificationsToggle" />
+            <button type="button" id="testNotificationBtn">Probar</button>
+          </div>
         </div>
       </section>
 
@@ -1017,10 +1200,14 @@
       largeFont: false,
       showQuotes: true,
       quoteIndex: 0,
+      notificationsEnabled: false,
       musicEnabled: false,
       musicStyle: "calma",
       volume: 35,
       uiSounds: true,
+      wallpaperOverlay: 72,
+      activeWallpaperId: null,
+      activeAudioId: null,
       presetEvents: DEFAULT_PRESETS,
       customEvents: []
     };
@@ -1084,23 +1271,26 @@
 
     let tasksByDate = loadTasks();
     let settings = loadSettings();
-    let currentDateKey = toDateKey(new Date());
+    const initialDateObj = new Date();
+    let currentDateKey = toDateKey(initialDateObj);
+    let calendarYear = initialDateObj.getFullYear();
+    let calendarMonth = initialDateObj.getMonth();
 
-    // Base de datos compartida en IndexedDB para audio e imagen de fondo
-    const MEDIA_DB_NAME = "AgendaDiariaMediaDB";
-    const AUDIO_STORE_NAME = "customAudioStore";
-    const BG_STORE_NAME = "customWallpaperStore";
+    // Base de datos IndexedDB para múltiples audios e imágenes de fondo
+    const MEDIA_DB_NAME = "AgendaDiariaMediaLibraryDB";
+    const AUDIO_STORE_NAME = "audioTracks";
+    const BG_STORE_NAME = "wallpapers";
 
     function openMediaDB() {
       return new Promise((resolve, reject) => {
-        const request = indexedDB.open(MEDIA_DB_NAME, 2);
+        const request = indexedDB.open(MEDIA_DB_NAME, 1);
         request.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
-            db.createObjectStore(AUDIO_STORE_NAME);
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: "id" });
           }
           if (!db.objectStoreNames.contains(BG_STORE_NAME)) {
-            db.createObjectStore(BG_STORE_NAME);
+            db.createObjectStore(BG_STORE_NAME, { keyPath: "id" });
           }
         };
         request.onsuccess = () => resolve(request.result);
@@ -1108,7 +1298,112 @@
       });
     }
 
-    // Audio suave con Web Audio API (sin dependencias externas)
+    async function getAllFromStore(storeName) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putInStore(storeName, item) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteFromStore(storeName, id) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // Notificaciones del navegador
+    function updateNotificationStatusUI() {
+      const statusEl = document.getElementById("notificationStatusText");
+      const toggleEl = document.getElementById("notificationsToggle");
+      if (!("Notification" in window)) {
+        if (statusEl) statusEl.textContent = "Este navegador no soporta notificaciones";
+        if (toggleEl) {
+          toggleEl.checked = false;
+          toggleEl.disabled = true;
+        }
+        return;
+      }
+
+      if (Notification.permission === "denied") {
+        if (statusEl) statusEl.textContent = "Bloqueadas en los ajustes del navegador";
+        if (toggleEl) toggleEl.checked = false;
+      } else if (Notification.permission === "granted" && settings.notificationsEnabled) {
+        if (statusEl) statusEl.textContent = "Activas (avisos mientras la app está abierta)";
+        if (toggleEl) toggleEl.checked = true;
+      } else {
+        if (statusEl) statusEl.textContent = "Pide permiso y muestra avisos cuando la app está abierta";
+        if (toggleEl) toggleEl.checked = Boolean(settings.notificationsEnabled);
+      }
+    }
+
+    async function enableNotificationsFlow() {
+      if (!("Notification" in window)) {
+        alert("Tu navegador no admite notificaciones.");
+        return false;
+      }
+
+      if (Notification.permission === "granted") {
+        settings.notificationsEnabled = true;
+        saveSettings();
+        updateNotificationStatusUI();
+        return true;
+      }
+
+      if (Notification.permission === "denied") {
+        alert("Las notificaciones están bloqueadas en el navegador. Actívalas en la configuración del sitio.");
+        settings.notificationsEnabled = false;
+        saveSettings();
+        updateNotificationStatusUI();
+        return false;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        settings.notificationsEnabled = true;
+        saveSettings();
+        updateNotificationStatusUI();
+        return true;
+      }
+
+      settings.notificationsEnabled = false;
+      saveSettings();
+      updateNotificationStatusUI();
+      return false;
+    }
+
+    function sendAppNotification(title, body) {
+      if (!settings.notificationsEnabled) return;
+      if (!("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+
+      try {
+        new Notification(title, {
+          body,
+          icon: "./manifest.json"
+        });
+      } catch (err) {
+        console.warn("No se pudo mostrar la notificación:", err);
+      }
+    }
+
+    // Audio suave con Web Audio API
     let audioCtx = null;
     let musicTimer = null;
 
@@ -1144,7 +1439,6 @@
       stopMusicLoop();
       if (!settings.musicEnabled) return;
 
-      // Pausar pista personalizada si se inicia la música generada
       const customPlayer = document.getElementById("customAudioPlayer");
       const customPlayBtn = document.getElementById("btnPlayPauseCustom");
       if (customPlayer && !customPlayer.paused) {
@@ -1228,6 +1522,9 @@
         delete document.body.dataset.festival;
       }
 
+      const overlayAlpha = Math.min(0.9, Math.max(0.2, (Number(settings.wallpaperOverlay) || 72) / 100));
+      document.documentElement.style.setProperty("--wallpaper-overlay", String(overlayAlpha));
+
       document.body.classList.toggle("dynamic-bg", Boolean(settings.dynamicBg));
       document.body.classList.toggle("show-ambient", Boolean(settings.ambientDots));
       document.body.classList.toggle("font-large", Boolean(settings.largeFont));
@@ -1266,12 +1563,84 @@
       });
     }
 
+    function renderCalendar() {
+      const monthTitleEl = document.getElementById("calendarMonthTitle");
+      const gridEl = document.getElementById("calendarGrid");
+      if (!monthTitleEl || !gridEl) return;
+
+      const firstOfMonth = new Date(calendarYear, calendarMonth, 1);
+      monthTitleEl.textContent = new Intl.DateTimeFormat("es-ES", {
+        month: "long",
+        year: "numeric"
+      }).format(firstOfMonth);
+
+      // Lunes = 0 ... Domingo = 6
+      const startWeekday = (firstOfMonth.getDay() + 6) % 7;
+      const startDate = new Date(calendarYear, calendarMonth, 1 - startWeekday);
+      const todayKey = toDateKey(new Date());
+
+      gridEl.innerHTML = "";
+      for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const cellKey = toDateKey(cellDate);
+        const isOtherMonth = cellDate.getMonth() !== calendarMonth;
+        const isToday = cellKey === todayKey;
+        const isSelected = cellKey === currentDateKey;
+
+        const dayTasks = tasksByDate[cellKey] || [];
+        const hasTasks = dayTasks.length > 0;
+        const hasEvents = getMatchingRecurringEvents(cellKey).length > 0;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = [
+          "cal-day-btn",
+          isOtherMonth ? "other-month" : "",
+          isToday ? "is-today" : "",
+          isSelected ? "is-selected" : ""
+        ].filter(Boolean).join(" ");
+
+        const topRow = document.createElement("div");
+        topRow.className = "cal-day-top";
+        topRow.innerHTML = `<span>${cellDate.getDate()}</span>${isToday ? "<span style='font-size:0.68rem;'>Hoy</span>" : ""}`;
+
+        const dotsRow = document.createElement("div");
+        dotsRow.className = "cal-dots";
+        if (hasTasks) {
+          const tDot = document.createElement("span");
+          tDot.className = "cal-dot";
+          tDot.title = `${dayTasks.length} tarea(s)/nota(s)`;
+          dotsRow.appendChild(tDot);
+        }
+        if (hasEvents) {
+          const eDot = document.createElement("span");
+          eDot.className = "cal-dot event-dot";
+          eDot.title = "Fecha señalada";
+          dotsRow.appendChild(eDot);
+        }
+
+        btn.appendChild(topRow);
+        btn.appendChild(dotsRow);
+
+        btn.addEventListener("click", () => {
+          currentDateKey = cellKey;
+          calendarYear = cellDate.getFullYear();
+          calendarMonth = cellDate.getMonth();
+          playUiTone(520, 0.05);
+          renderDay();
+        });
+
+        gridEl.appendChild(btn);
+      }
+    }
+
     function renderDay() {
       const dateObj = parseDateKey(currentDateKey);
       const todayKey = toDateKey(new Date());
       const matchingEvents = getMatchingRecurringEvents(currentDateKey);
 
       applyVisualSettings(matchingEvents);
+      renderCalendar();
 
       const formatter = new Intl.DateTimeFormat("es-ES", {
         weekday: "long",
@@ -1390,12 +1759,14 @@
       document.getElementById("festivalModeSelect").value = settings.festivalMode;
       document.getElementById("dynamicBgToggle").checked = Boolean(settings.dynamicBg);
       document.getElementById("ambientDotsToggle").checked = Boolean(settings.ambientDots);
+      document.getElementById("wallpaperOverlayRange").value = Number(settings.wallpaperOverlay) || 72;
       document.getElementById("largeFontToggle").checked = Boolean(settings.largeFont);
       document.getElementById("quotesToggle").checked = Boolean(settings.showQuotes);
       document.getElementById("musicToggle").checked = Boolean(settings.musicEnabled);
       document.getElementById("musicStyleSelect").value = settings.musicStyle;
       document.getElementById("volumeRange").value = settings.volume;
       document.getElementById("uiSoundsToggle").checked = Boolean(settings.uiSounds);
+      updateNotificationStatusUI();
 
       const presetContainer = document.getElementById("presetEventsList");
       presetContainer.innerHTML = "";
@@ -1442,22 +1813,48 @@
       const d = parseDateKey(currentDateKey);
       d.setDate(d.getDate() + offsetDays);
       currentDateKey = toDateKey(d);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
       playUiTone(500, 0.06);
       renderDay();
     }
 
-    // Eventos principales
+    function shiftMonth(offsetMonths) {
+      const nextDate = new Date(calendarYear, calendarMonth + offsetMonths, 1);
+      calendarYear = nextDate.getFullYear();
+      calendarMonth = nextDate.getMonth();
+      playUiTone(480, 0.05);
+      renderCalendar();
+    }
+
+    // Eventos de navegación y calendario
     document.getElementById("prevDayBtn").addEventListener("click", () => shiftDay(-1));
     document.getElementById("nextDayBtn").addEventListener("click", () => shiftDay(1));
     document.getElementById("todayBtn").addEventListener("click", () => {
-      currentDateKey = toDateKey(new Date());
+      const now = new Date();
+      currentDateKey = toDateKey(now);
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
       playUiTone(540, 0.06);
       renderDay();
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
+    document.getElementById("nextMonthBtn").addEventListener("click", () => shiftMonth(1));
+    document.getElementById("currentMonthBtn").addEventListener("click", () => {
+      const now = new Date();
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
+      playUiTone(520, 0.05);
+      renderCalendar();
     });
 
     document.getElementById("datePicker").addEventListener("change", (e) => {
       if (e.target.value) {
         currentDateKey = e.target.value;
+        const picked = parseDateKey(currentDateKey);
+        calendarYear = picked.getFullYear();
+        calendarMonth = picked.getMonth();
         renderDay();
       }
     });
@@ -1470,13 +1867,16 @@
       const text = input.value.trim();
       if (!text) return;
 
+      const timeVal = timeInput.value || "";
+      const tagVal = tagSel.value;
+
       if (!tasksByDate[currentDateKey]) {
         tasksByDate[currentDateKey] = [];
       }
       tasksByDate[currentDateKey].push({
         text,
-        time: timeInput.value || "",
-        tag: tagSel.value,
+        time: timeVal,
+        tag: tagVal,
         done: false
       });
       sortDayTasks(tasksByDate[currentDateKey]);
@@ -1485,6 +1885,10 @@
       timeInput.value = "";
       tagSel.value = "";
       playUiTone(600, 0.09);
+      sendAppNotification(
+        "Nueva tarea en Agenda diaria",
+        timeVal ? `${text} (🕒 ${timeVal})` : text
+      );
       renderDay();
     });
 
@@ -1574,6 +1978,12 @@
       renderDay();
     });
 
+    document.getElementById("wallpaperOverlayRange").addEventListener("input", (e) => {
+      settings.wallpaperOverlay = Number(e.target.value);
+      saveSettings();
+      applyVisualSettings(getMatchingRecurringEvents(currentDateKey));
+    });
+
     document.getElementById("customEventForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const titleInput = document.getElementById("customEventTitle");
@@ -1633,6 +2043,27 @@
       renderDay();
     });
 
+    document.getElementById("notificationsToggle").addEventListener("change", async (e) => {
+      if (e.target.checked) {
+        const ok = await enableNotificationsFlow();
+        e.target.checked = ok;
+        if (ok) {
+          sendAppNotification("Notificaciones activadas", "Recibirás avisos de tu Agenda diaria.");
+        }
+      } else {
+        settings.notificationsEnabled = false;
+        saveSettings();
+        updateNotificationStatusUI();
+      }
+    });
+
+    document.getElementById("testNotificationBtn").addEventListener("click", async () => {
+      const ok = await enableNotificationsFlow();
+      if (ok) {
+        sendAppNotification("Prueba de notificación", "Las notificaciones funcionan en tu Agenda diaria.");
+      }
+    });
+
     // Copia de seguridad exportar / importar
     document.getElementById("exportBtn").addEventListener("click", () => {
       const payload = {
@@ -1674,134 +2105,178 @@
       reader.readAsText(file);
     });
 
-    // Fondo de pantalla personalizado con persistencia en IndexedDB
-    (function initCustomWallpaper() {
+    // Galería de fondos de pantalla en IndexedDB
+    (function initWallpaperGallery() {
       const bgInput = document.getElementById("customBgInput");
-      const btnRemoveBg = document.getElementById("btnRemoveBg");
-      const bgNameEl = document.getElementById("customBgName");
-      const BG_KEY = "userWallpaper";
-      let currentBgUrl = null;
+      const btnClearActiveBg = document.getElementById("btnClearActiveBg");
+      const bgStatusEl = document.getElementById("customBgStatus");
+      const galleryEl = document.getElementById("wallpaperGallery");
 
-      async function saveWallpaperToDB(file) {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(BG_STORE_NAME, "readwrite");
-          tx.objectStore(BG_STORE_NAME).put({ blob: file, name: file.name }, BG_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
+      let wallpapers = [];
+      const thumbUrls = new Map();
+      let activeWallpaperUrl = null;
 
-      async function loadWallpaperFromDB() {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(BG_STORE_NAME, "readonly");
-          const req = tx.objectStore(BG_STORE_NAME).get(BG_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function deleteWallpaperFromDB() {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(BG_STORE_NAME, "readwrite");
-          tx.objectStore(BG_STORE_NAME).delete(BG_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      function applyWallpaper(blob, name) {
-        if (currentBgUrl) {
-          URL.revokeObjectURL(currentBgUrl);
-        }
-        currentBgUrl = URL.createObjectURL(blob);
-        document.documentElement.style.setProperty("--custom-bg-image", `url("${currentBgUrl}")`);
-        document.body.classList.add("has-custom-bg");
-        bgNameEl.textContent = `🖼️ ${name}`;
-        btnRemoveBg.style.display = "inline-block";
-      }
-
-      function clearWallpaperUI() {
-        if (currentBgUrl) {
-          URL.revokeObjectURL(currentBgUrl);
-          currentBgUrl = null;
+      function clearActiveWallpaperVisual() {
+        if (activeWallpaperUrl) {
+          URL.revokeObjectURL(activeWallpaperUrl);
+          activeWallpaperUrl = null;
         }
         document.documentElement.style.setProperty("--custom-bg-image", "none");
         document.body.classList.remove("has-custom-bg");
-        bgNameEl.textContent = "Ninguna imagen seleccionada";
-        btnRemoveBg.style.display = "none";
+        bgStatusEl.textContent = "Sin fondo activo";
+        btnClearActiveBg.style.display = "none";
       }
 
-      loadWallpaperFromDB().then((saved) => {
-        if (saved && saved.blob) {
-          applyWallpaper(saved.blob, saved.name);
+      function applyWallpaperItem(item) {
+        if (!item || !item.blob) {
+          clearActiveWallpaperVisual();
+          return;
         }
-      }).catch((err) => console.warn("No se pudo cargar el fondo guardado:", err));
+        if (activeWallpaperUrl) {
+          URL.revokeObjectURL(activeWallpaperUrl);
+        }
+        activeWallpaperUrl = URL.createObjectURL(item.blob);
+        document.documentElement.style.setProperty("--custom-bg-image", `url("${activeWallpaperUrl}")`);
+        document.body.classList.add("has-custom-bg");
+        bgStatusEl.textContent = `🖼️ Fondo activo: ${item.name}`;
+        btnClearActiveBg.style.display = "inline-block";
+      }
+
+      async function renderGallery() {
+        wallpapers = await getAllFromStore(BG_STORE_NAME);
+        wallpapers.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        // Limpiar URLs de miniaturas antiguas
+        thumbUrls.forEach((url) => URL.revokeObjectURL(url));
+        thumbUrls.clear();
+
+        galleryEl.innerHTML = "";
+        const activeItem = wallpapers.find((w) => w.id === settings.activeWallpaperId) || null;
+        if (activeItem) {
+          applyWallpaperItem(activeItem);
+        } else {
+          if (settings.activeWallpaperId) {
+            settings.activeWallpaperId = null;
+            saveSettings();
+          }
+          clearActiveWallpaperVisual();
+        }
+
+        wallpapers.forEach((item) => {
+          const card = document.createElement("div");
+          const isSelected = item.id === settings.activeWallpaperId;
+          card.className = `wallpaper-card${isSelected ? " active" : ""}`;
+
+          const thumbUrl = URL.createObjectURL(item.blob);
+          thumbUrls.set(item.id, thumbUrl);
+
+          const img = document.createElement("img");
+          img.src = thumbUrl;
+          img.alt = item.name;
+          img.className = "wallpaper-thumb";
+          img.title = "Clic para escoger este fondo";
+          img.addEventListener("click", () => {
+            settings.activeWallpaperId = item.id;
+            saveSettings();
+            applyWallpaperItem(item);
+            renderGallery();
+          });
+
+          const title = document.createElement("div");
+          title.className = "wallpaper-title";
+          title.textContent = item.name;
+          title.title = item.name;
+
+          const actions = document.createElement("div");
+          actions.className = "wallpaper-actions";
+
+          const useBtn = document.createElement("button");
+          useBtn.type = "button";
+          useBtn.textContent = isSelected ? "✓ Usado" : "Usar";
+          if (isSelected) useBtn.className = "primary";
+          useBtn.addEventListener("click", () => {
+            settings.activeWallpaperId = item.id;
+            saveSettings();
+            applyWallpaperItem(item);
+            renderGallery();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "✕";
+          delBtn.title = "Eliminar imagen";
+          delBtn.addEventListener("click", async () => {
+            await deleteFromStore(BG_STORE_NAME, item.id);
+            if (settings.activeWallpaperId === item.id) {
+              settings.activeWallpaperId = null;
+              saveSettings();
+            }
+            await renderGallery();
+          });
+
+          actions.appendChild(useBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(img);
+          card.appendChild(title);
+          card.appendChild(actions);
+          galleryEl.appendChild(card);
+        });
+      }
 
       bgInput.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
 
         try {
-          await saveWallpaperToDB(file);
-          applyWallpaper(file, file.name);
+          let lastId = null;
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const id = `bg_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`;
+            await putInStore(BG_STORE_NAME, {
+              id,
+              name: file.name,
+              blob: file,
+              createdAt: Date.now() + i
+            });
+            lastId = id;
+          }
+          if (lastId) {
+            settings.activeWallpaperId = lastId;
+            saveSettings();
+          }
+          await renderGallery();
         } catch (err) {
-          alert("No se pudo guardar la imagen de fondo en el navegador.");
+          alert("No se pudo guardar la imagen en la galería.");
           console.error(err);
         }
         bgInput.value = "";
       });
 
-      btnRemoveBg.addEventListener("click", async () => {
-        await deleteWallpaperFromDB();
-        clearWallpaperUI();
+      btnClearActiveBg.addEventListener("click", () => {
+        settings.activeWallpaperId = null;
+        saveSettings();
+        clearActiveWallpaperVisual();
+        renderGallery();
       });
+
+      renderGallery().catch((err) => console.warn("Error cargando galería de fondos:", err));
     })();
 
-    // Música personalizada con persistencia en IndexedDB
-    (function initCustomMusic() {
+    // Biblioteca de audios de concentración en IndexedDB
+    (function initAudioLibrary() {
       const fileInput = document.getElementById("customAudioInput");
       const audioPlayer = document.getElementById("customAudioPlayer");
       const trackNameEl = document.getElementById("customTrackName");
       const playerControls = document.getElementById("customPlayerControls");
       const btnPlayPause = document.getElementById("btnPlayPauseCustom");
-      const btnRemove = document.getElementById("btnRemoveAudio");
       const volumeSlider = document.getElementById("customAudioVolume");
+      const libraryListEl = document.getElementById("audioLibraryList");
       const musicToggleEl = document.getElementById("musicToggle");
-      const AUDIO_KEY = "userTrack";
+
+      let tracks = [];
       let currentObjectUrl = null;
-
-      async function saveTrackToDB(file) {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
-          tx.objectStore(AUDIO_STORE_NAME).put({ blob: file, name: file.name }, AUDIO_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function loadTrackFromDB() {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(AUDIO_STORE_NAME, "readonly");
-          const req = tx.objectStore(AUDIO_STORE_NAME).get(AUDIO_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function deleteTrackFromDB() {
-        const db = await openMediaDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
-          tx.objectStore(AUDIO_STORE_NAME).delete(AUDIO_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
 
       function pauseDefaultMusicIfPlaying() {
         if (settings.musicEnabled) {
@@ -1812,17 +2287,16 @@
         }
       }
 
-      function applyTrackToPlayer(blob, name, autoPlay = false) {
+      function loadTrackIntoPlayer(track, autoPlay = false) {
+        if (!track || !track.blob) return;
         if (currentObjectUrl) {
           URL.revokeObjectURL(currentObjectUrl);
         }
-        currentObjectUrl = URL.createObjectURL(blob);
+        currentObjectUrl = URL.createObjectURL(track.blob);
         audioPlayer.src = currentObjectUrl;
         audioPlayer.volume = parseFloat(volumeSlider.value);
-
-        trackNameEl.textContent = `🎶 ${name}`;
+        trackNameEl.textContent = `🎧 ${track.name}`;
         playerControls.style.display = "flex";
-        btnRemove.style.display = "inline-block";
 
         if (autoPlay) {
           pauseDefaultMusicIfPlaying();
@@ -1836,21 +2310,104 @@
         }
       }
 
-      loadTrackFromDB().then((saved) => {
-        if (saved && saved.blob) {
-          applyTrackToPlayer(saved.blob, saved.name, false);
+      function resetPlayerUI() {
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
         }
-      }).catch((err) => console.warn("No se pudo leer el audio guardado:", err));
+        trackNameEl.textContent = "Ningún audio seleccionado";
+        playerControls.style.display = "none";
+        btnPlayPause.textContent = "▶️ Reproducir";
+      }
+
+      async function renderAudioLibrary(autoPlaySelected = false) {
+        tracks = await getAllFromStore(AUDIO_STORE_NAME);
+        tracks.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        libraryListEl.innerHTML = "";
+
+        const selectedTrack = tracks.find((t) => t.id === settings.activeAudioId) || null;
+        if (selectedTrack) {
+          loadTrackIntoPlayer(selectedTrack, autoPlaySelected);
+        } else {
+          if (settings.activeAudioId) {
+            settings.activeAudioId = null;
+            saveSettings();
+          }
+          resetPlayerUI();
+        }
+
+        tracks.forEach((track) => {
+          const row = document.createElement("div");
+          const isSelected = track.id === settings.activeAudioId;
+          row.className = `audio-track-row${isSelected ? " active" : ""}`;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "audio-track-name";
+          nameSpan.textContent = `${isSelected ? "▶️" : "🎵"} ${track.name}`;
+          nameSpan.title = track.name;
+
+          const btns = document.createElement("div");
+          btns.className = "nav-group";
+
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.textContent = isSelected ? "Seleccionado" : "Escoger";
+          if (isSelected) selectBtn.className = "primary";
+          selectBtn.addEventListener("click", () => {
+            settings.activeAudioId = track.id;
+            saveSettings();
+            loadTrackIntoPlayer(track, true);
+            renderAudioLibrary(false);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", async () => {
+            await deleteFromStore(AUDIO_STORE_NAME, track.id);
+            if (settings.activeAudioId === track.id) {
+              settings.activeAudioId = null;
+              saveSettings();
+            }
+            await renderAudioLibrary(false);
+          });
+
+          btns.appendChild(selectBtn);
+          btns.appendChild(delBtn);
+          row.appendChild(nameSpan);
+          row.appendChild(btns);
+          libraryListEl.appendChild(row);
+        });
+      }
 
       fileInput.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
 
         try {
-          await saveTrackToDB(file);
-          applyTrackToPlayer(file, file.name, true);
+          let lastId = null;
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const id = `aud_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`;
+            await putInStore(AUDIO_STORE_NAME, {
+              id,
+              name: file.name,
+              blob: file,
+              createdAt: Date.now() + i
+            });
+            lastId = id;
+          }
+          if (lastId) {
+            settings.activeAudioId = lastId;
+            saveSettings();
+          }
+          await renderAudioLibrary(true);
         } catch (err) {
-          alert("No se pudo guardar el archivo de audio en el navegador.");
+          alert("No se pudo guardar el audio en la biblioteca.");
           console.error(err);
         }
         fileInput.value = "";
@@ -1872,25 +2429,12 @@
         audioPlayer.volume = parseFloat(e.target.value);
       });
 
-      btnRemove.addEventListener("click", async () => {
-        audioPlayer.pause();
-        audioPlayer.removeAttribute("src");
-        audioPlayer.load();
-        if (currentObjectUrl) {
-          URL.revokeObjectURL(currentObjectUrl);
-          currentObjectUrl = null;
-        }
-        await deleteTrackFromDB();
-
-        trackNameEl.textContent = "Ningún archivo cargado";
-        playerControls.style.display = "none";
-        btnRemove.style.display = "none";
-        btnPlayPause.textContent = "▶️ Reproducir";
-      });
+      renderAudioLibrary(false).catch((err) => console.warn("Error cargando biblioteca de audio:", err));
     })();
 
     // Inicio
     buildAmbientDots();
+    updateNotificationStatusUI();
     renderDay();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
