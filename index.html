@@ -305,7 +305,7 @@
       gap: 6px;
     }
 
-    /* Calendario mensual visible al entrar */
+    /* Calendario mensual */
     .calendar-card {
       display: flex;
       flex-direction: column;
@@ -501,6 +501,12 @@
       border-color: #f3c6c2;
     }
 
+    button.filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     input[type="text"], input[type="date"], input[type="time"], select {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -544,6 +550,46 @@
       font-weight: 600;
     }
 
+    .progress-box {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-box.hidden {
+      display: none;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .task-form {
       display: flex;
       flex-wrap: wrap;
@@ -560,13 +606,33 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .task-toolbar input[type="text"] {
-      flex: 1 1 200px;
+      flex: 1 1 180px;
       padding: 7px 10px;
       font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 10px;
+      font-size: 0.84rem;
     }
 
     .task-list {
@@ -983,10 +1049,31 @@
 
         <main class="card">
           <div class="recurring-box" id="recurringBox"></div>
+
+          <div class="progress-box hidden" id="progressBox">
+            <div class="progress-header">
+              <span id="progressLabel">0 de 0 completadas</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
           <div class="task-toolbar">
             <input type="text" id="taskSearchInput" placeholder="Buscar en este día..." aria-label="Buscar en este día" />
             <button type="button" id="carryPendingBtn" style="display:none;">Traer pendientes de ayer</button>
           </div>
+
+          <div class="filter-bar">
+            <div class="filter-group" role="group" aria-label="Filtro rápido">
+              <button type="button" class="filter-btn active" data-filter="all" id="filterAllBtn">Todas</button>
+              <button type="button" class="filter-btn" data-filter="pending" id="filterPendingBtn">Pendientes</button>
+              <button type="button" class="filter-btn" data-filter="important" id="filterImportantBtn">Importantes</button>
+            </div>
+            <button type="button" class="danger mini-btn" id="clearCompletedBtn" style="display:none;">Limpiar completadas</button>
+          </div>
+
           <ul class="task-list" id="taskList"></ul>
           <p class="empty-state" id="emptyState" style="display:none;">No hay tareas ni notas apuntadas para este día.</p>
         </main>
@@ -1263,8 +1350,13 @@
         taskPlaceholder: "Añadir nota o tarea para este día...",
         addBtn: "Añadir",
         searchPlaceholder: "Buscar en este día...",
+        filterAll: "Todas",
+        filterPending: "Pendientes",
+        filterImportant: "Importantes",
+        clearCompleted: "Limpiar completadas",
+        progressLabel: (done, total) => `${done} de ${total} completadas`,
         emptyDay: "No hay tareas ni notas apuntadas para este día.",
-        emptySearch: "No hay resultados para esa búsqueda en este día.",
+        emptyFilter: "No hay tareas que coincidan con este filtro.",
         deleteBtn: "Borrar",
         removeBtn: "Quitar",
         carryPending: (n) => `Traer pendientes de ayer (${n})`,
@@ -1321,8 +1413,13 @@
         taskPlaceholder: "Add a note or task for this day...",
         addBtn: "Add",
         searchPlaceholder: "Search in this day...",
+        filterAll: "All",
+        filterPending: "Pending",
+        filterImportant: "Important",
+        clearCompleted: "Clear completed",
+        progressLabel: (done, total) => `${done} of ${total} completed`,
         emptyDay: "No tasks or notes saved for this day.",
-        emptySearch: "No matching items for this search today.",
+        emptyFilter: "No tasks match this filter today.",
         deleteBtn: "Delete",
         removeBtn: "Remove",
         carryPending: (n) => `Bring pending from yesterday (${n})`,
@@ -1379,8 +1476,13 @@
         taskPlaceholder: "Engadir nota ou tarefa para este día...",
         addBtn: "Engadir",
         searchPlaceholder: "Buscar neste día...",
+        filterAll: "Todas",
+        filterPending: "Pendentes",
+        filterImportant: "Importantes",
+        clearCompleted: "Limpar completadas",
+        progressLabel: (done, total) => `${done} de ${total} completadas`,
         emptyDay: "Non hai tarefas nin notas apuntadas neste día.",
-        emptySearch: "Non hai resultados para esa busca neste día.",
+        emptyFilter: "Non hai tarefas que coincidan con este filtro.",
         deleteBtn: "Borrar",
         removeBtn: "Quitar",
         carryPending: (n) => `Traer pendentes de onte (${n})`,
@@ -1533,6 +1635,7 @@
     let currentDateKey = toDateKey(initialDateObj);
     let calendarYear = initialDateObj.getFullYear();
     let calendarMonth = initialDateObj.getMonth();
+    let activeTaskFilter = "all"; // "all" | "pending" | "important"
 
     // Base de datos IndexedDB para múltiples audios e imágenes de fondo
     const MEDIA_DB_NAME = "AgendaDiariaMediaLibraryDB";
@@ -1714,8 +1817,8 @@
 
       const tick = () => {
         if (!settings.musicEnabled || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.value = notes[step % notes.length];
         const vol = (settings.volume / 100) * 0.06;
@@ -1785,6 +1888,10 @@
       document.getElementById("taskInput").placeholder = b.taskPlaceholder;
       document.getElementById("addTaskBtn").textContent = b.addBtn;
       document.getElementById("taskSearchInput").placeholder = b.searchPlaceholder;
+      document.getElementById("filterAllBtn").textContent = b.filterAll;
+      document.getElementById("filterPendingBtn").textContent = b.filterPending;
+      document.getElementById("filterImportantBtn").textContent = b.filterImportant;
+      document.getElementById("clearCompletedBtn").textContent = b.clearCompleted;
       document.getElementById("resetFestivalOverrideBtn").textContent = b.resetOverride;
 
       document.querySelectorAll(".wd-lbl").forEach((el, idx) => {
@@ -1879,7 +1986,6 @@
         year: "numeric"
       }).format(firstOfMonth);
 
-      // Lunes = 0 ... Domingo = 6
       const startWeekday = (firstOfMonth.getDay() + 6) % 7;
       const startDate = new Date(calendarYear, calendarMonth, 1 - startWeekday);
       const todayKey = toDateKey(new Date());
@@ -1937,6 +2043,12 @@
       }
     }
 
+    function updateFilterButtonsUI() {
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === activeTaskFilter);
+      });
+    }
+
     function renderDay() {
       const b = getLangBundle();
       const dateObj = parseDateKey(currentDateKey);
@@ -1945,6 +2057,7 @@
 
       applyVisualSettings(matchingEvents);
       renderCalendar();
+      updateFilterButtonsUI();
 
       const formatter = new Intl.DateTimeFormat(b.locale, {
         weekday: "long",
@@ -1968,6 +2081,32 @@
         recurringBox.appendChild(row);
       });
 
+      const dayTasks = tasksByDate[currentDateKey] || [];
+      const totalCount = dayTasks.length;
+      const doneCount = dayTasks.filter((t) => Boolean(t.done)).length;
+
+      // 1. Barra de progreso del día
+      const progressBox = document.getElementById("progressBox");
+      const progressLabel = document.getElementById("progressLabel");
+      const progressPercent = document.getElementById("progressPercent");
+      const progressFill = document.getElementById("progressFill");
+
+      if (totalCount > 0) {
+        progressBox.classList.remove("hidden");
+        const pct = Math.round((doneCount / totalCount) * 100);
+        progressLabel.textContent = b.progressLabel(doneCount, totalCount);
+        progressPercent.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+      } else {
+        progressBox.classList.add("hidden");
+        progressFill.style.width = "0%";
+      }
+
+      // 2. Botón de limpiar completadas
+      const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+      clearCompletedBtn.style.display = doneCount > 0 ? "inline-block" : "none";
+
+      // Traer pendientes de ayer
       const yesterdayKey = getYesterdayKey(currentDateKey);
       const yesterdayPending = (tasksByDate[yesterdayKey] || []).filter((t) => !t.done);
       const carryBtn = document.getElementById("carryPendingBtn");
@@ -1978,8 +2117,8 @@
         carryBtn.style.display = "none";
       }
 
+      // 3. Filtrado rápido + búsqueda
       const searchQuery = (document.getElementById("taskSearchInput").value || "").trim().toLowerCase();
-      const dayTasks = tasksByDate[currentDateKey] || [];
       const listEl = document.getElementById("taskList");
       const emptyEl = document.getElementById("emptyState");
       listEl.innerHTML = "";
@@ -1987,13 +2126,16 @@
       const visibleEntries = dayTasks
         .map((item, index) => ({ item, index }))
         .filter(({ item }) => {
+          if (activeTaskFilter === "pending" && item.done) return false;
+          if (activeTaskFilter === "important" && item.tag !== "Importante") return false;
           if (!searchQuery) return true;
           const hay = `${item.text} ${item.tag || ""} ${item.time || ""}`.toLowerCase();
           return hay.includes(searchQuery);
         });
 
       if (visibleEntries.length === 0) {
-        emptyEl.textContent = searchQuery ? b.emptySearch : b.emptyDay;
+        const hasFilterOrSearch = activeTaskFilter !== "all" || Boolean(searchQuery);
+        emptyEl.textContent = hasFilterOrSearch ? b.emptyFilter : b.emptyDay;
         emptyEl.style.display = "block";
       } else {
         emptyEl.style.display = "none";
@@ -2220,6 +2362,29 @@
     });
 
     document.getElementById("taskSearchInput").addEventListener("input", () => {
+      renderDay();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTaskFilter = btn.dataset.filter || "all";
+        playUiTone(500, 0.05);
+        renderDay();
+      });
+    });
+
+    document.getElementById("clearCompletedBtn").addEventListener("click", () => {
+      const dayTasks = tasksByDate[currentDateKey];
+      if (!Array.isArray(dayTasks) || dayTasks.length === 0) return;
+
+      const remaining = dayTasks.filter((t) => !t.done);
+      if (remaining.length === 0) {
+        delete tasksByDate[currentDateKey];
+      } else {
+        tasksByDate[currentDateKey] = remaining;
+      }
+      saveTasks(tasksByDate);
+      playUiTone(360, 0.08);
       renderDay();
     });
 
